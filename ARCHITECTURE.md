@@ -34,3 +34,12 @@ The other three modules may call the validator. Use the loader for curriculum co
 ## Separate development and learning progress
 
 Keep development records such as `PROGRESS.md` and `features.json` at the repository root or in a dedicated area such as `docs/development/`. Never write them to `data/user_records/`. Completing development tasks, generating materials and interacting with the UI must never automatically mark learning tasks as passed.
+
+## Target learning data architecture
+
+[Design 2.1](DATA_ARCHITECTURE.md) and its [14 acceptance checks](DATA_ARCHITECTURE.md#formal-acceptance-checklist) define the proposed transition. The current loader treats daily labs as materials and the editor uses `workspace/<task_id>/`. Keep that behavior until a compatible reader, verified recovery and an approved cutover exist. The [proposed schema](SCHEMA.md#4-proposed-learning-data-contract) is inactive.
+
+- The loader reads published curriculum, declared resources and original templates. Each learner artifact has one editable source in a daily lab or a registered project. Personal directories must never become implicit course catalogs.
+- Workspace presents engine results and requests actions. It needs no extra editable copy. Keep frontend assets within 100 KB. Local Codex, online and manual review use the same scoped engine boundary. No reviewer writes records directly or grants progress.
+- State Engine owns instance bindings, immutable submissions, verification and assessment records, authorization and replay. Only an explicitly requested isolated runner may test approved candidate inputs outside the data tree. Keep teaching commands and historical evidence inert. Fail closed when isolation is unavailable.
+- Separate rebuildable indexes and competencies from authoritative events and evidence. Scope ordinary reads to the requested work. Verify the relevant evidence on decisions and the full chain on audit or recovery. Never rewrite prior events to adopt a new format.
