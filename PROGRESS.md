@@ -33,7 +33,19 @@ Follow-up comparisons found intermittent `BrokenPipeError` in `test_isolation` a
 
 ## Agreed roadmap and backlog
 
-The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and order below are implementation recommendations. Unscheduled work has yet to start. The three pending 4.2 manual checks retain their IDs. The next available ID is F-018.
+The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and order below are implementation recommendations. Unscheduled work has yet to start. See `docs/learning-data-review` at `9d55d24` for F-018 through F-027 and `docs/feature-acceptance` at `9483649` for subsequent acceptance decisions. The next available ID is F-031.
+
+### Phase 4.3 test safety
+
+Registered on 2026-12-15 after a test service displayed Day 3 while the learner was still working on Day 2. The three features below are deferred until the current acceptance round ends. Keep F-018 first after F-006 acceptance, followed by F-019. After both prerequisites are met, schedule F-028 → F-029 → F-030 before F-007. Start each feature only on explicit selection.
+
+| ID | Feature | Status | Mode | Automated checks | Human decision | Next step |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-028 | Distinguish and isolate test sessions | Unscheduled | HYBRID | Pending. Launch two isolated fixtures concurrently. Verify a persistent test label on Today, Workspace and review after navigation and reload. Test saves and submissions must leave the other fixture unchanged. | Pending. Confirm the test session is immediately recognizable with both windows open. | Define the test launch mode and label before testing cleanup. |
+| F-029 | Stop test services automatically | Unscheduled | AUTO | Pending. On success, failure and interruption, verify the test listener exits and releases its port. Leave other services and files intact. Test launches must avoid the default learning port. | N/A | Exercise teardown with concurrent fixture servers and check port reuse. |
+| F-030 | Separate feature acceptance from learning progress | Unscheduled | HYBRID | Pending. Simulate Day 2 submission, approval and feature acceptance in a test copy. Verify a separate learner fixture stays on Day 2 with unchanged events and snapshot. Reject test evidence there. Verify only a valid review and personal confirmation for that learner's own submission can advance it. | Pending. Confirm the review screen distinguishes a simulated pass from acceptance of actual work. | Cover UI and direct engine requests with synthetic records before F-007. |
+
+### Existing roadmap
 
 | ID | Phase and user goal | Priority | Status | Acceptance criteria | Next steps |
 | --- | --- | --- | --- | --- | --- |
