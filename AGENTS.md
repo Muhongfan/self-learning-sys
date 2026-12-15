@@ -12,13 +12,14 @@ Follow `features/ → engine/ → data/`. Keep business rules in the engine and 
 
 Update `PROGRESS.md` during development, when blocked, after verification and at acceptance as specified in `PROCESS.md`. Reread the latest progress before writing and preserve updates to other tasks. At handoff, state what you verified, what remains unverified and what comes next. Never put development progress in learner records.
 
-## Task focus
+## Single responsibility
 
 Keep one implementation active at a time. Record its goal, boundaries and acceptance criteria in [PROGRESS.md](PROGRESS.md#current-task). Follow the [parking lot workflow](PROCESS.md#parking-lot) when a side issue comes up.
 
-- Answer side questions briefly and resume the active task. Keep standalone discussions read-only. Preserve deferred issues during development without implementing them or silently expanding scope.
-- Fix regressions introduced by this task and make the minimum changes needed to meet its agreed criteria. Ask before a larger expansion. Pause affected operations for serious safety or data risks.
-- Change scope or switch tasks only on explicit direction. At handoff, summarize parked issues and wait for the user to choose the next task.
+- Change only what the agreed goal requires. Correct regressions caused by your own edits. Never bundle unrelated fixes, optimizations or refactoring into the task.
+- Whether the user mentions a side issue in passing or you discover it during inspection, discuss it briefly and park it. Never implement it in the same turn. Resume unaffected work. Keep standalone discussions read-only.
+- If a separate issue blocks progress, pause the affected work, explain the dependency and wait for the user's decision. Report serious safety or data risks immediately. Require explicit direction to change scope or switch tasks.
+- End every development reply with the exact heading `### 📝 延后处理清单 (TODO)` and follow the [reply format](PROCESS.md#development-replies). Write `暂无` when empty. Otherwise summarize each issue, its impact and a suggested next step, then ask whether to wait until the current task is accepted.
 
 ## Git Workflow
 

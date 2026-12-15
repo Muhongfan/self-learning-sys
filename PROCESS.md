@@ -21,15 +21,27 @@ Use your own words. The examples below describe intent. No special commands are 
 | “Is this a problem?” | Answer briefly, identify any impact on the current goal and continue from the interrupted step. A question alone creates no task. |
 | “Remember this” or “Leave it for later” | Save the discussion in the [parking lot](PROGRESS.md#parking-lot), report its ID and resume the current task. |
 | “What did we decide about P-001?” | Recall the conclusion and open questions without starting work. |
-| “Include this in the current task” | Update the scope and acceptance criteria under the current ID before implementing the change. |
+| “Include this in the current task” | On explicit follow-up, update the criteria if the change serves the same goal. Keep independent fixes separate. |
 | “Pause this and fix that first” | Record the branch, last verified step, outstanding edits and next step. Mark the current task paused, preserve its work and follow the Git safety policy before switching. |
 | “Resume the previous task” | Restore its recorded scope, check branch and code against the checkpoint and continue from the next unfinished step. |
 | “Show me what’s left” | Summarize open items and recommend a next step. Wait for a selection. |
-| “Implement P-001 next” | Mark the item as selected next and finish the active task first. Then reuse its linked feature or register it with acceptance criteria and begin the normal task workflow. |
+| “Implement P-001 next” | Record the selection. Wait for acceptance of the active task before starting the selected work unless the user explicitly pauses and switches tasks. |
 
 ### Deciding what belongs
 
-Before implementation, record the active ID, goal and scope exclusions under [Current task](PROGRESS.md#current-task). Keep the acceptance criteria in the feature row. If a side issue arises, ask whether the original criteria can still be met. Fix new regressions and necessary blockers within scope. Confirm substantial changes to the goal first. For serious safety or data risks, pause the affected work and report the risk immediately.
+Before implementation, record the active ID, goal and scope exclusions under [Current task](PROGRESS.md#current-task). Keep the acceptance criteria in the feature row. Limit edits to that single goal, including correcting regressions introduced by those edits.
+
+Treat incidental suggestions and issues discovered during inspection alike. Discuss and park them without changing their code in the same turn. Resume the original task where you left off. If a separate issue prevents meeting the agreed criteria, explain what is blocked and wait for a decision before touching it. Pause affected operations immediately for serious safety or data risks.
+
+### Development replies
+
+End every development reply with a separate section headed exactly `### 📝 延后处理清单 (TODO)`. Put all other handoff details before it.
+
+- If there are no side issues to report, write `暂无`.
+- Otherwise list each issue raised or discovered during the task, its ID if available, likely impact and recommended next step. End by asking whether to handle these items after the current task is accepted.
+- Agreement to defer sets timing only. Acceptance alone never starts parked work. Wait for an explicit selection before implementation.
+
+### Recording discoveries
 
 During development, capture concrete unrelated bugs, improvements and unresolved decisions at the next progress update. Keep the current implementation focused. A standalone discussion stays read-only unless the user asks to save it. An explicit request to park an issue authorizes a documentation update only. A request to register it in the formal backlog follows the registration process above.
 
