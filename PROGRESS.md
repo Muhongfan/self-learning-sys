@@ -14,8 +14,8 @@ Use the [parking lot workflow](PROCESS.md#parking-lot) to track side issues here
 
 | ID | Raised during | Issue and impact | Discussion, options and open questions | Status and next decision |
 | --- | --- | --- | --- | --- |
-| P-001 | F-006 review | Missing or duplicate registry IDs can cause lookup errors or select the wrong ticket | Consider shared registry validation with file, row and field diagnostics before lookup | Open. Decide how to report invalid records without affecting historical replay |
-| P-002 | F-006 review | Reverting a ticket to draft during work can hide the editor and prevent saving existing edits | Consider allowing saves to previously listed files while still blocking submission | Open. Decide which files remain editable after a ticket changes |
+| P-001 | F-006 review | Missing or duplicate registry IDs can cause lookup errors or select the wrong ticket | Consider shared registry validation with file, row and field diagnostics before lookup | Deferred until after F-006 acceptance and explicit user selection. Decide how to report invalid records without affecting historical replay |
+| P-002 | F-006 review | Reverting a ticket to draft during work can hide the editor and prevent saving existing edits | Consider allowing saves to previously listed files while still blocking submission | Deferred until after F-006 acceptance and explicit user selection. Decide which files remain editable after a ticket changes |
 
 ## Current phase
 
