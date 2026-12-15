@@ -1,6 +1,6 @@
 # Learning data architecture 2.1
 
-**F-027 · Design review completed 2026-12-15 · Awaiting user acceptance**
+**F-027 · Design accepted by the user on 2026-12-15**
 
 The learner edits each artifact once. Today explains the requirements. Workspace shows which saved work meets them, what still needs evidence and exactly what will be reviewed. An immutable submission preserves what the reviewer saw even after the learner edits the original.
 
@@ -8,7 +8,7 @@ This document defines the target. [Architecture](ARCHITECTURE.md) governs runtim
 
 ## Acceptance boundary
 
-The design passes technical review when each of the [14 risks](#formal-acceptance-checklist) has a decision, a failure case, an observable test and an owner. User acceptance of F-027 is required before later feature development. Acceptance authorizes no data movement, remote AI calls, publication or automatic next task. Each feature still needs selection and its own runtime evidence. Require the applicable checks before enabling that feature. Require recovery and migration checks before any cutover.
+F-027 design acceptance is complete. All [14 risks](#formal-acceptance-checklist) remain open as implementation acceptance criteria. Close each check only after recording the linked features’ test evidence in [Progress](PROGRESS.md). Acceptance authorizes no data movement, remote AI calls, publication or automatic next task. Each feature still needs selection and its own runtime evidence. Require the applicable checks before enabling that feature. Require recovery and migration checks before any cutover.
 
 ## Sources and ownership
 

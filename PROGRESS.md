@@ -6,13 +6,13 @@ This summary draws on existing delivery records. The 4.2 design has been accepte
 
 ## Current task
 
-No active implementation. F-027 awaits user acceptance before any later feature development. The 2026-12-15 technical review covered 14 of 14 design controls. Baseline evidence showed nine gaps, four partial safeguards and one storage policy decision. All 23 baseline tests and fictional schema validation passed in a temporary export. Runtime acceptance of 2.1, migration and real backups remain outstanding. F-006 and F-017 still await acceptance.
+No active implementation. The user accepted the F-027 design on 2026-12-15. R01–R14 remain open for implementation acceptance. The 2026-12-15 technical review covered 14 of 14 design controls. Baseline evidence showed nine gaps, four partial safeguards and one storage policy decision. All 23 baseline tests and fictional schema validation passed in a temporary export. Runtime acceptance of 2.1, migration and real backups remain outstanding. F-006 and F-017 still await acceptance.
 
 ## Parking lot
 
 Use the [parking lot workflow](PROCESS.md#parking-lot) to track side issues here.
 
-On 2026-12-15 the user brought design review and feature registration forward. Follow-up implementation remains deferred until design acceptance and explicit selection. Preserve the F-001 through F-006 acceptance round.
+On 2026-12-15 the user brought design review and feature registration forward. Design acceptance starts no follow-up implementation. Preserve the F-001 through F-006 acceptance round.
 
 | ID | Raised during | Issue and impact | Discussion, options and open questions | Status and next decision |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Follow-up comparisons found intermittent `BrokenPipeError` in `test_isolation` a
 
 The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and order below are implementation recommendations. Unscheduled work has yet to start. The three pending 4.2 manual checks retain their IDs. The next available ID is F-028.
 
-**Design before development.** [F-027 acceptance checklist](DATA_ARCHITECTURE.md#formal-acceptance-checklist) precedes further implementation. The F-006, F-018 and F-019 entries below reflect the separate `feat/f-006-course-readiness` branch at `63dd862`. Its implementation is absent from this documentation branch. Preserve the selected sequence after F-006 acceptance, F-018 then F-019 before F-007. Coordinate the draft-save boundary with F-020. Revisit scheduling after design acceptance. Registration selects no additional implementation.
+**Implementation acceptance.** Apply the [F-027 acceptance checklist](DATA_ARCHITECTURE.md#formal-acceptance-checklist) to each linked feature. Record test evidence and unresolved risks before closing its checks. The F-006, F-018 and F-019 entries below reflect the separate `feat/f-006-course-readiness` branch at `63dd862`. Its implementation is absent from this documentation branch. Preserve the selected sequence after F-006 acceptance, F-018 then F-019 before F-007. Coordinate the draft-save boundary with F-020. Registration selects no additional implementation.
 
 | ID | Phase and user goal | Priority | Status | Acceptance criteria | Next steps |
 | --- | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and orde
 | F-024 | Local Codex review and role boundaries (P-004) | | Unscheduled | R05. Exchange a scoped review without copy and paste. Deny tutor history, workspace writes and pass operations. Limit unverified contexts to feedback. | Test expiry and role isolation across review channels. |
 | F-025 | Encrypted backup and recovery (P-005) | | Unscheduled | R13. Restore a consistent generation independently, verify references and reject damage without changing live files. | Decide destination, retention, cadence and key custody before any real backup. |
 | F-026 | Scoped reads and rebuildable indexes (P-005) | | Unscheduled | R10. Warm Today reads zero unrelated evidence files. Recover missing indexes and detect corrupted evidence during audit. | Trace reads on the checklist scale fixture. |
-| F-027 | Learning data architecture 2.1 design | | Awaiting acceptance | All R01–R14 have a design decision, baseline observation, observable acceptance scenario and owner. Align architecture, data contract and roadmap. | [Review the design](DATA_ARCHITECTURE.md). User acceptance pending. No feature activation. |
+| F-027 | Learning data architecture 2.1 design | | Complete | All R01–R14 have a design decision, baseline observation, observable acceptance scenario and owner. Align architecture, data contract and roadmap. | User accepted the [design](DATA_ARCHITECTURE.md) on 2026-12-15. Retain all 14 checks for feature implementation. No feature activation. |
 
 ## Selective migration
 
