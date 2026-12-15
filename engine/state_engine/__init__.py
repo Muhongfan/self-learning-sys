@@ -1,0 +1,207 @@
+"""Serialized event writes and read-only verification of the derived snapshot."""
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from engine.schema_validator import CURRENT, LOG, REGISTRY, ROOT, scan
+from engine.schema_validator.contracts import check, require
+from .replay import TRANSITIONS, events, project
+
+
+class StateEngine:
+    def __init__(self, data_dir=None):
+        self.root = Path(data_dir) if data_dir else ROOT / 'data'
+        self.log_path = self.root / LOG
+        self.current_path = self.root / CURRENT
+        self.state_dir = self.log_path.parent
+
+    @contextmanager
+    def _locked(self, exclusive=False):
+        # Lock a stable directory inode across atomic file replacements.
+        fd = os.open(self.state_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+            yield
+        finally:
+            os.close(fd)
+
+    def _read(self, snapshot=True):
+        paths = [REGISTRY, LOG, 'user_records/evidence']
+        if snapshot:
+            paths.append(CURRENT)
+        return scan(self.root, paths=paths)
+
+    def replay(self):
+        with self._locked():
+            docs, hashes = self._read()
+            return {'report': events(docs, hashes), 'current': docs[CURRENT]}
+
+    def rebuild_snapshot(self):
+        """Recover a missing or stale cache after interruption of a committed append."""
+        with self._locked(True):
+            docs, hashes = self._read(snapshot=False)
+            current = project(docs, hashes)
+            self._commit(current)
+            return current
+
+    def _commit(self, current, log=None):
+        # Prepare both files before committing. The log is authoritative after a crash.
+        with TemporaryDirectory(dir=self.state_dir) as tmp:
+            files = {self.current_path: (json.dumps(current, indent=2)+'\n').encode()}
+            if log is not None:
+                files[self.log_path] = log
+            for target, raw in files.items():
+                with (Path(tmp)/target.name).open('xb') as out:
+                    os.fchmod(out.fileno(), 0o600)
+                    out.write(raw)
+                    out.flush()
+                    os.fsync(out.fileno())
+            if log is not None:
+                (Path(tmp)/self.log_path.name).replace(self.log_path)
+            try:
+                (Path(tmp)/self.current_path.name).replace(self.current_path)
+            except OSError as exc:
+                if log is not None:
+                    raise RuntimeError('event committed; call rebuild_snapshot before continuing') from exc
+                raise
+
+    def append(self, *, task_id, to, note, hours=0, actor='learner', expected_head=None, **evidence):
+        allowed = {'submission', 'submission_hash', 'review', 'review_hash',
+                   'withdrawal', 'learner_authorized'}
+        require(evidence.keys() <= allowed, 'event', 'unexpected fields')
+        check(task_id, 'Task', 'task_id')
+        with self._locked(True):
+            docs, hashes = self._read()
+            report = events(docs, hashes)
+            if expected_head is not None:
+                require(report['head'] == expected_head, 'state', '进度已更新，请刷新')
+            tasks = docs[CURRENT]['tasks']
+            require(task_id in tasks, 'task_id', 'unknown task')
+            row = dict(seq=report['events']+1, previous=report['head'],
+                       at=datetime.now(timezone.utc).isoformat(), task_id=task_id,
+                       to=to, actor=actor, note=note, hours=hours, workflow_version=2,
+                       **{'from': tasks[task_id]}, **evidence)
+            canonical = json.dumps(row, sort_keys=True, ensure_ascii=False,
+                                   separators=(',', ':'), allow_nan=False).encode()
+            row['hash'] = sha256(canonical).hexdigest()
+            docs[LOG].append(row)
+            current = project(docs, hashes)
+            raw = self.log_path.read_bytes()
+            require(sha256(raw).hexdigest() == hashes[LOG], LOG, 'log changed during append')
+            if raw and not raw.endswith(b'\n'):
+                raw += b'\n'
+            self._commit(current, raw + json.dumps(row, ensure_ascii=False).encode() + b'\n')
+            return row
+
+    @staticmethod
+    def _status(docs, hashes):
+        report = events(docs, hashes)
+        tasks = docs[CURRENT]['tasks']
+        active = next((k for k,v in tasks.items() if v not in ('PASSED','NOT_STARTED')), None)
+        key = active or next((t['id'] for t in docs[REGISTRY]
+                              if tasks[t['id']] == 'NOT_STARTED' and
+                              all(tasks[p] == 'PASSED' for p in t['prerequisites'])), None)
+        status = tasks.get(key)
+        actions = [target for source, target in TRANSITIONS if source == status]
+        path_hint = None
+        if status == 'IN_PROGRESS':
+            path_hint = f'evidence/{key}/submissions/<id>/manifest.json'
+        elif status == 'READY_FOR_REVIEW':
+            path_hint = f'evidence/{key}/reviews/<id>/review.json'
+        last = next((r for r in reversed(docs[LOG]) if r['task_id'] == key), {})
+        feedback = None
+        if status in ('REWORK_REQUIRED', 'IN_PROGRESS'):
+            previous = next((r['review'] for r in reversed(docs[LOG])
+                             if r['task_id'] == key and r['to'] == 'REWORK_REQUIRED'), None)
+            if previous:
+                feedback = docs['user_records/'+previous].get('feedback')
+        return dict(task_id=key, status=status, actions=actions, path_hint=path_hint,
+                    rework_feedback=feedback,
+                    head=report['head'], submission=last.get('submission'),
+                    passed=list(tasks.values()).count('PASSED'), total=len(tasks))
+
+    def status(self):
+        with self._locked():
+            return self._status(*self._read())
+
+    def allowed_actions(self):
+        return self.status()['actions']
+
+    def submit(self, *, task_id, to, head, note, path='', learner_authorized=False):
+        with self._locked():
+            docs, hashes = self._read()
+            state = self._status(docs, hashes)
+            require(task_id == state['task_id'] and head == state['head'] and to in state['actions'],
+                    'state', '任务或状态已变化，请刷新')
+            require(learner_authorized is (to == 'PASSED'), 'learner_authorized', '请核实授权')
+            evidence = {}
+            if to == 'IN_PROGRESS':
+                require(path == '', 'path', '开始学习无需证据')
+            else:
+                check(path, 'Path', 'path')
+                kind = 'submission' if to == 'READY_FOR_REVIEW' else 'review'
+                key = 'user_records/'+path
+                require(key in docs and isinstance(docs[key], dict), 'path', '证据文件不存在或格式错误')
+                obj = docs[key]
+                evidence = {kind: path, kind+'_hash': hashes[key]}
+                if kind == 'submission':
+                    require(obj.get('task_id') == task_id and obj.get('submission_id') == Path(path).parent.name,
+                            'manifest', '提交与任务不匹配')
+                else:
+                    sub = state['submission']
+                    digest = hashes['user_records/'+sub]
+                    require(obj.get('submission_id') == Path(sub).parent.name and
+                            obj.get('manifest_sha256') == digest, 'review', '评审与本次提交不匹配')
+                    evidence.update(submission=sub, submission_hash=digest)
+                    if to == 'PASSED':
+                        require(obj.get('verdict') == 'pass' and obj.get('acceptance_checks_passed') is True
+                                and obj.get('high_risk_defects') == [], 'review', '评审未通过')
+                        evidence['learner_authorized'] = True
+                    else:
+                        require(obj.get('verdict') == 'rework', 'review', '评审未要求返工')
+                        evidence['withdrawal'] = False
+        return self.append(task_id=task_id, to=to, expected_head=head, note=note, **evidence)
+
+    def publish_evidence(self, task_id, head, kind, document):
+        """Publish a complete immutable record only while the task is current."""
+        check(task_id, 'Task', 'task_id')
+        check(head, 'H', 'head')
+        with self._locked(True):
+            state = self._status(*self._read())
+            require((state['task_id'], state['head']) == (task_id, head), 'state', '进度已改变')
+            if kind == 'submission':
+                require(state['status'] == 'IN_PROGRESS', 'state', '请先开始学习')
+                identifier = document['submission_id']
+                check(identifier, 'H', 'submission_id')
+                name = 'manifest.json'
+            else:
+                require(kind == 'review' and state['status'] == 'READY_FOR_REVIEW',
+                        'state', '请先提交审核')
+                identifier = head
+                name = 'review.json'
+            relative = Path('evidence')/task_id/(kind+'s')/identifier/name
+            target = self.root/'user_records'/relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            require(not target.exists(), 'evidence', '已保存，请刷新')
+            with TemporaryDirectory(dir=self.state_dir) as tmp:
+                staged = Path(tmp)/name
+                staged.write_text(json.dumps(document, ensure_ascii=False, allow_nan=False),
+                                  encoding='utf-8')
+                os.link(staged, target)
+            return relative.as_posix()
+
+    def pending_review(self, task_id, head):
+        with self._locked():
+            docs, hashes = self._read()
+            state = self._status(docs, hashes)
+            require((task_id, head, 'READY_FOR_REVIEW') ==
+                    (state['task_id'], state['head'], state['status']), 'state', '请刷新待审任务')
+            key = 'user_records/'+state['submission']
+            path = f'evidence/{task_id}/reviews/{head}/review.json'
+            review = docs.get('user_records/'+path)
+            return docs[key], hashes[key], path, review

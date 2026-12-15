@@ -1,0 +1,30 @@
+# Local learning records, projects and submissions
+/data/user_records/
+/data/projects/
+/workspace/
+/migration-*
+
+# Keep course materials local pending distribution review
+/data/curriculum/
+/data/labs/
+
+# Secrets and local configuration
+.env*
+*.pem
+*.key
+credentials.json
+
+# Dependencies, caches and generated output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+build/
+dist/
+.DS_Store
+*.tmp
+*.log
