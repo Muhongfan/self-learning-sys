@@ -82,6 +82,31 @@ All 14 implementation checks remain open in the formal acceptance checklist in `
 
 Use disposable repositories. Introduce an unrelated blocker and verify the agent stops affected work, reports the dependency, preserves edits and waits for a decision without switching scope. After an explicit pause, start a fresh session with no conversation history. Verify branch, task, last check, outstanding edits and next step against the checkpoint. A mismatch must be reported before resuming. These tests remain outstanding.
 
+## F-011 Course quality review
+
+Review the teaching materials for a specific course version. Learner submissions, learner performance and personal pass decisions remain outside F-011. Discuss those separately later. Course review never changes learning history.
+
+Maintain two independently versioned sets of criteria by learning stage and lesson type. Show both on the same review page, including the applicable stage, results, supporting course material and missing items. Assess only the Senior expectations appropriate to the stage. Track broader coverage across the module.
+
+| Review area | Foundation (required) | Senior (advisory) |
+| --- | --- | --- |
+| Structure | Valid identifiers, prerequisite order, task mapping and working material references | Connect concepts across modules and expose architectural boundaries and dependencies |
+| Completeness | Clear goals, explanations, readings, exercises, deliverables and verifiable criteria with no placeholders | Include realistic constraints, alternatives and explicit engineering trade-offs in the exercises and criteria |
+| Accuracy and sources | Check technical claims, versions and references. Record sources and access dates | Explain limits, conflicting recommendations and how version changes affect design choices |
+| Engineering depth | Teach the mechanism, a working implementation, common errors and essential tests | Require reasoning about failure modes, performance, maintainability and production decisions where relevant |
+| Teaching and practice | Match objectives to feasible tasks, environment, time budget and verification steps | Provide opportunities to measure outcomes, defend decisions and transfer knowledge to a new situation |
+
+Use deterministic checks for structure and required content. AI may assist with qualitative review. Show the reviewer the evidence and unresolved issues. A Senior topic mentioned only in prose does not demonstrate coverage when the criterion calls for practice.
+
+| Foundation | Senior | Expected course review and available actions |
+| --- | --- | --- |
+| Any required criterion unmet | Any result | Require revision before approval. Senior strengths cannot compensate for missing Foundation requirements |
+| All required criteria met | Met | Show **Foundation passed** and **Senior met**. Allow explicit approval |
+| All required criteria met | Partial or unmet | Show **Foundation passed** and **Senior standard not met** together. Identify each gap, its location or missing material, and a suggested improvement. Let the reviewer continue to approval or revise voluntarily |
+| All required criteria met | Not applicable or not assessed | Show the exact status and reason. Never count either as Senior met. Allow explicit approval |
+
+Keep the Senior result visible with the published version. Senior gaps alone never force rework or block an otherwise ready lesson in F-006. A quality pass does not activate a draft. Require explicit approval of the reviewed version and a separate publication action. Preserve sources, change summaries and review history on revision or rollback. Recheck changed content before approving it again.
+
 ## Selective migration
 
 Use `senior-engineering-accelerator` as a behavioral reference. Avoid runtime imports from the legacy project, dependencies on its environment and duplicate copies of teaching materials. Only this project’s state engine writes official progress. Never dual-write the legacy ledger. Preserve the [layer boundaries](ARCHITECTURE.md) and [event contract](SCHEMA.md).
