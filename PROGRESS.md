@@ -12,8 +12,14 @@ No active implementation. F-017 is awaiting acceptance.
 
 Use the [parking lot workflow](PROCESS.md#parking-lot) to track side issues here.
 
+On 2026-12-15 the user deferred P-003 through P-006 until the F-001 through F-006 acceptance round ends. Agree on the data architecture first, then revisit feature order. Existing priorities stand until that discussion. No implementation or migration was selected.
+
 | ID | Raised during | Issue and impact | Discussion, options and open questions | Status and next decision |
 | --- | --- | --- | --- | --- |
+| P-003 | F-002 and F-003 acceptance | Duplicate work files and repeated notes make it unclear which copy to edit. Scanning all personal files as course materials can break lesson loading. | Consider one editable source per artifact, separate templates, daily work in `data/labs/wxx/dayxx/`, shared project references and a Workspace review page. Decide how to identify course versions, preserve edits on draft changes and reuse one reflection. | Deferred. Set storage boundaries and migration rules first. |
+| P-004 | F-002 and F-003 acceptance | File presence alone cannot show that work meets requirements. Manual review requires copying prompts and results. | Map requirements to accepted evidence formats. Bind tests, rubric and review to one immutable submission. Consider local Codex review through the engine with personal approval. Separate optional advice from blocking findings. | Deferred. Revisit F-007 and F-008 after P-003. |
+| P-005 | F-002 and F-003 acceptance | Copying entire directories and scanning all history can increase storage and load time. Git excludes learner files, so code recovery alone cannot restore them. | Snapshot only authorized inputs, preserve old evidence and replay, and evaluate on-demand reads and encrypted backup restoration. Measure before introducing global deduplication. | Deferred. Define recovery and compatibility checks with F-009 before moving any files. |
+| P-006 | F-003 acceptance | Assisted work can pass review without demonstrating independent skill. | Keep delivery quality, understanding and independent performance separate. Decide what evidence a separate assessment needs before updating competency records. | Deferred. Revisit F-012 and F-015 when reviewing the roadmap. |
 
 ## Current phase
 
