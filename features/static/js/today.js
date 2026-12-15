@@ -8,7 +8,7 @@ $('#lookup').onsubmit = async event => {
   result.textContent = 'Checking…'
   try {
     const check = await api('readiness?task_id='+encodeURIComponent(id))
-    result.textContent = check.task_id+' · '+(check.reason || 'Lesson ready.')
+    result.textContent = check.task_id+' · '+(check.reason || check.advisory || 'Lesson ready.')
   } catch (error) { result.textContent = error.message }
   finally { form.inert = false }
 }
@@ -21,7 +21,7 @@ export async function today(){
   $('#topic').textContent = day?.topic ?? 'No pending tasks'
   $('#week').textContent = day ? 'WEEK '+day.week+'   /   DAY '+day.day+'  · '+day.id : ''
   $('#badge').textContent = state.reason ? 'Lesson not ready' : labels[state.status] || 'No tasks'
-  $('#todayReason').textContent = state.reason || ''
+  $('#todayReason').textContent = state.reason || state.advisory || ''
   $('#today .btn').hidden = !!state.reason
   for(const s of ['#lesson','#checks','#files']) $(s).replaceChildren()
   if (!day) return

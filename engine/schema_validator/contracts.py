@@ -154,6 +154,9 @@ def check_ticket(ticket, task):
     require(status in ('DETAILED', 'DRAFT'), path+'.planning_status', 'invalid ticket status')
     if status == 'DRAFT':
         return
+    if 'senior_quality' in ticket:
+        require(ticket['senior_quality'] in ('NOT_MET', 'PARTIAL', 'MET', 'NOT_ASSESSED', 'NOT_APPLICABLE'),
+                path+'.senior_quality', 'invalid Senior course quality status')
     for name in ('implementation', 'verification'):
         check(ticket.get(name), 'S[+]', path+'.'+name)
     files = ticket.get('deliverables')

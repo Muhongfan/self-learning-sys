@@ -95,6 +95,12 @@ Block = {type: "paragraph"|"commands", text: S}
 - SourceID must match `^SRC-[0-9a-f]{12}$`. Each source_id and every entry in source_ids must exist in sources. Keep references empty in this version, as in all current records. Cite specific sources through mentor. Only two lessons include sections. Each table row must have as many columns as the header.
 - commands are for display only. expected describes anticipated results. Neither provides evidence of execution or success.
 
+### V2 course quality notice (F-006)
+
+A detailed V2 ticket may include `senior_quality` with one of `MET`, `PARTIAL`, `NOT_MET`, `NOT_ASSESSED` or `NOT_APPLICABLE`. Omission preserves existing ticket behavior. Reject unknown values as malformed ticket data. This field describes the course only. It never supplies a learner grade, authorizes a draft or changes event history.
+
+For otherwise ready lessons, `PARTIAL` and `NOT_MET` produce an `advisory` in the readiness and state responses. Keep `readiness` at `READY` and `reason` null. A blocking reason takes precedence over the notice. Pending submissions remain reviewable without rechecking the ticket.
+
 ## 3. Learning events
 
 `data/user_records/state/events.jsonl` is the append-only source of truth. The following covers workflows already in the log. Extend the contract before introducing states or roles.

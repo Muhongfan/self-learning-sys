@@ -8,6 +8,8 @@ In **Today**, expand **Check lesson readiness**, enter a task ID such as `ENG-W0
 
 A missing, draft or invalid ticket or unfinished prerequisite blocks starting and submitting, including submissions with external evidence. Today and Workspace show the reason. Complete any missing prerequisites or wait for the ticket to be corrected, then refresh. Existing events and pending reviews remain intact.
 
+If you see **Senior course standard not met** in Today, Workspace or a readiness lookup, the notice concerns the teaching material. You can start the lesson and submit work as usual when all other checks pass. The notice has no effect on your assessment.
+
 ## From lesson to review
 
 1. Check the lesson and acceptance criteria in **Today**. Select **Open workspace**. For a new task or a revision, enter your study notes and select **Start learning**.

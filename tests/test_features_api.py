@@ -198,6 +198,42 @@ class FeatureTests(unittest.TestCase):
         _, work = self.workspace()
         self.assertEqual(len(work['files']), 8)
 
+    def set_senior_quality(self, result, task='ENG-W01-D01'):
+        path = self.root/f'curriculum/v2/tickets/{task}.json'
+        ticket = json.loads(path.read_text())
+        path.write_text(json.dumps(ticket | dict(senior_quality=result)))
+
+    def test_senior_notice_allows_start_and_workspace_submission(self):
+        before = self.files()
+        for quality in ('NOT_MET', 'PARTIAL', 'MET', 'NOT_ASSESSED', 'NOT_APPLICABLE'):
+            self.set_senior_quality(quality)
+            check = self.request('/api/readiness?task_id=ENG-W01-D01')
+            state = self.request('/api/today')['state']
+            self.assertEqual(state['actions'], ['IN_PROGRESS'])
+            for result in (check, state):
+                self.assertEqual(result['readiness'], 'READY')
+                self.assertIsNone(result['reason'])
+                self.assertEqual(bool(result['advisory']), quality in ('NOT_MET', 'PARTIAL'))
+            self.assertEqual(check['advisory'], state['advisory'])
+        self.assertEqual(self.files(), before)
+        self.set_senior_quality('NOT_MET')
+        self.collected()
+        self.assertEqual(self.request('/api/state')['status'], 'READY_FOR_REVIEW')
+
+    def test_senior_notice_allows_external_submission(self):
+        self.set_senior_quality('PARTIAL')
+        self.prepare_review()
+        self.assertEqual(self.request('/api/state')['status'], 'READY_FOR_REVIEW')
+
+    def test_senior_result_does_not_override_prerequisites(self):
+        task = 'ENG-W01-D02'
+        for quality in ('MET', 'NOT_MET'):
+            self.set_senior_quality(quality, task)
+            check = self.request('/api/readiness?task_id='+task)
+            self.assertEqual(check['readiness'], 'PREREQUISITES')
+            with self.assertRaisesRegex(ValueError, 'Complete these tasks first'):
+                self.server.state.append(task_id=task, to='IN_PROGRESS', note='Attempt')
+
     def test_blocked_lesson_stays_visible_and_cannot_start(self):
         task = 'ENG-W01-D01'
         file = self.root/f'curriculum/v2/tickets/{task}.json'
@@ -206,8 +242,9 @@ class FeatureTests(unittest.TestCase):
         file.unlink()
         for raw, expected in [(None, 'MISSING_TICKET'), ('{', 'INVALID'),
                               (json.dumps(ticket | dict(id='ENG-W01-D02')), 'INVALID'),
-                              (json.dumps(ticket | dict(deliverables=[])), 'INVALID'),
-                              (json.dumps(ticket | dict(planning_status='DRAFT')), 'DRAFT')]:
+                              (json.dumps(ticket | dict(deliverables=[], senior_quality='MET')), 'INVALID'),
+                              (json.dumps(ticket | dict(senior_quality='UNKNOWN')), 'INVALID'),
+                              (json.dumps(ticket | dict(planning_status='DRAFT', senior_quality='NOT_MET')), 'DRAFT')]:
             if raw is not None:
                 file.write_text(raw)
             today = self.request('/api/today')
@@ -235,7 +272,7 @@ class FeatureTests(unittest.TestCase):
         ticket.unlink()
         for status in ('MISSING_TICKET', 'DRAFT'):
             if status == 'DRAFT':
-                ticket.write_text(json.dumps(dict(id=task, planning_status='DRAFT')))
+                ticket.write_text(json.dumps(dict(id=task, planning_status='DRAFT', senior_quality='MET')))
             state = self.request('/api/state')
             self.assertEqual(state['readiness'], status)
             self.assertEqual(state['actions'], [])
