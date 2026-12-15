@@ -31,6 +31,7 @@ class Workspace:
         state = self.state.status()
         require(state['task_id'] == task_id and state['head'] == head and
                 state['status'] == 'IN_PROGRESS', 'state', 'Start the task or refresh the page')
+        require('READY_FOR_REVIEW' in state['actions'], task_id, state['reason'])
         day = self.loader.day(task_id)
         names = day['lesson'].get('deliverables')
         check(names, 'S[+]', 'Lesson deliverables')

@@ -2,10 +2,16 @@
 
 Double-click `start.command` and keep the terminal open. Use the URL printed at startup to open Today. The service defaults to port 8765 and selects a free port if needed. Press Control+C in that terminal to stop it.
 
+## Check lesson readiness
+
+In **Today**, expand **Check lesson readiness**, enter a task ID such as `ENG-W02-D01` and select **Check readiness**. This lookup leaves your current task and progress unchanged. It checks the ticket and prerequisites. It does not run tests or verify your local environment.
+
+A missing, draft or invalid ticket or unfinished prerequisite blocks starting and submitting, including submissions with external evidence. Today and Workspace show the reason. Complete any missing prerequisites or wait for the ticket to be corrected, then refresh. Existing events and pending reviews remain intact.
+
 ## From lesson to review
 
 1. Check the lesson and acceptance criteria in **Today**. Select **Open workspace**. For a new task or a revision, enter your study notes and select **Start learning**.
-2. Select **Prepare or load workspace**. The system creates only missing deliverables under `workspace/<task_id>/`. It copies lab templates and creates other files empty. If a registered task lacks a list of deliverables, complete the lesson details first or use external evidence.
+2. Select **Prepare or load workspace**. The system creates only missing deliverables under `workspace/<task_id>/`. It copies lab templates and creates other files empty.
 3. Choose a file under **Deliverables**, edit it and select **Save file**. If you use a local editor, reload after external changes to avoid overwriting them. Each file supports up to 256 KB of UTF-8 text.
 4. Check and run your own tests in the workspace. Record the actual environment and output as required. The system neither executes assignments nor records a successful test for you. A check mark indicates only that a file has content and differs from its original template.
 5. Enter your study notes and select **Collect evidence and submit for review**. The system captures the listed files as saved on disk, lesson requirements and study notes. The snapshot includes each file’s SHA-256 digest. Later edits leave the submitted snapshot unchanged.

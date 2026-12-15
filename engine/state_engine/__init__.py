@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from engine.curriculum_loader import CurriculumLoader
 from engine.schema_validator import CURRENT, LOG, REGISTRY, ROOT, scan
 from engine.schema_validator.contracts import check, require
 from .replay import TRANSITIONS, events, project
@@ -16,6 +17,7 @@ from .replay import TRANSITIONS, events, project
 class StateEngine:
     def __init__(self, data_dir=None):
         self.root = Path(data_dir) if data_dir else ROOT / 'data'
+        self.loader = CurriculumLoader(self.root)
         self.log_path = self.root / LOG
         self.current_path = self.root / CURRENT
         self.state_dir = self.log_path.parent
@@ -82,6 +84,9 @@ class StateEngine:
                 require(report['head'] == expected_head, 'state', 'Progress has changed. Refresh the page')
             tasks = docs[CURRENT]['tasks']
             require(task_id in tasks, 'task_id', 'unknown task')
+            if to in ('IN_PROGRESS', 'READY_FOR_REVIEW'):
+                code, reason = self._readiness(docs, task_id)
+                require(code == 'READY', task_id, reason)
             row = dict(seq=report['events']+1, previous=report['head'],
                        at=datetime.now(timezone.utc).isoformat(), task_id=task_id,
                        to=to, actor=actor, note=note, hours=hours, workflow_version=2,
@@ -98,18 +103,45 @@ class StateEngine:
             self._commit(current, raw + json.dumps(row, ensure_ascii=False).encode() + b'\n')
             return row
 
-    @staticmethod
-    def _status(docs, hashes):
+    def _readiness(self, docs, task_id):
+        task = next((t for t in docs[REGISTRY] if t['id'] == task_id), None)
+        require(task, task_id, 'unknown task')
+        try:
+            ticket = self.loader.ticket(task)
+            if ticket is None:
+                return 'MISSING_TICKET', 'The lesson ticket is missing.'
+            if ticket['planning_status'] == 'DRAFT':
+                return 'DRAFT', 'This lesson is still a draft.'
+            check(task.get('prerequisites'), 'Task[]', task_id+'.prerequisites')
+        except ValueError as exc:
+            return 'INVALID', f'Invalid lesson configuration. {exc}'
+        pending = [p for p in task['prerequisites'] if docs[CURRENT]['tasks'].get(p) != 'PASSED']
+        if pending:
+            return 'PREREQUISITES', 'Complete these tasks first: ' + ', '.join(pending)
+        return 'READY', None
+
+    def readiness(self, task_id):
+        """Inspect a lesson without selecting it or writing a learning event."""
+        check(task_id, 'Task', 'task_id')
+        with self._locked():
+            docs, hashes = self._read()
+            events(docs, hashes)
+            code, reason = self._readiness(docs, task_id)
+            return dict(task_id=task_id, readiness=code, reason=reason)
+
+    def _status(self, docs, hashes):
         report = events(docs, hashes)
         tasks = docs[CURRENT]['tasks']
         active = next((k for k,v in tasks.items() if v not in ('PASSED','NOT_STARTED')), None)
         key = active or next((t['id'] for t in docs[REGISTRY]
-                              if tasks[t['id']] == 'NOT_STARTED' and
-                              all(tasks[p] == 'PASSED' for p in t['prerequisites'])), None)
+                              if tasks[t['id']] == 'NOT_STARTED'), None)
         status = tasks.get(key)
         actions = [target for source, target in TRANSITIONS if source == status]
+        code, reason = self._readiness(docs, key) if key and status != 'READY_FOR_REVIEW' else (None, None)
+        if reason:
+            actions = []
         path_hint = None
-        if status == 'IN_PROGRESS':
+        if 'READY_FOR_REVIEW' in actions:
             path_hint = f'evidence/{key}/submissions/<id>/manifest.json'
         elif status == 'READY_FOR_REVIEW':
             path_hint = f'evidence/{key}/reviews/<id>/review.json'
@@ -121,6 +153,7 @@ class StateEngine:
             if previous:
                 feedback = docs['user_records/'+previous].get('feedback')
         return dict(task_id=key, status=status, actions=actions, path_hint=path_hint,
+                    readiness=code, reason=reason,
                     rework_feedback=feedback,
                     head=report['head'], submission=last.get('submission'),
                     passed=list(tasks.values()).count('PASSED'), total=len(tasks))
@@ -136,6 +169,8 @@ class StateEngine:
         with self._locked():
             docs, hashes = self._read()
             state = self._status(docs, hashes)
+            if task_id == state['task_id'] and to in ('IN_PROGRESS', 'READY_FOR_REVIEW'):
+                require(not state['reason'], task_id, state['reason'])
             require(task_id == state['task_id'] and head == state['head'] and to in state['actions'],
                     'state', 'The task or its status has changed. Refresh the page')
             require(learner_authorized is (to == 'PASSED'), 'learner_authorized', 'Check your authorization')
@@ -175,7 +210,7 @@ class StateEngine:
             state = self._status(*self._read())
             require((state['task_id'], state['head']) == (task_id, head), 'state', 'Progress has changed')
             if kind == 'submission':
-                require(state['status'] == 'IN_PROGRESS', 'state', 'Start the task first')
+                require('READY_FOR_REVIEW' in state['actions'], 'state', state['reason'] or 'Start the task first')
                 identifier = document['submission_id']
                 check(identifier, 'H', 'submission_id')
                 name = 'manifest.json'

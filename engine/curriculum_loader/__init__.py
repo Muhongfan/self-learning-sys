@@ -1,8 +1,8 @@
 """Read-only, validated learning material. Source files are inert text."""
 from pathlib import Path
 
-from engine.schema_validator import PLAN, WORK, REGISTRY, ROOT, V2, V3, courses, scan
-from engine.schema_validator.contracts import check, require
+from engine.schema_validator import PLAN, WORK, REGISTRY, ROOT, V2, V3, courses, decode, scan
+from engine.schema_validator.contracts import check, check_ticket, require
 
 
 class CurriculumLoader:
@@ -56,16 +56,28 @@ class CurriculumLoader:
             result[category] = {k.removeprefix(category+'/'): v for k,v in assets.items()}
         return result
 
+    def ticket(self, task):
+        """Read only the registered V2 ticket. Missing and invalid are distinct."""
+        name = task.get('ticket')
+        check(name, 'Path', 'ticket')
+        require(name.startswith('accelerator/') and name.endswith('.json'), 'ticket', 'invalid V2 path')
+        path = self.resolve(name)
+        if not path.exists():
+            return None
+        require(path.is_file(), name, 'expected a file')
+        ticket = decode(path.read_bytes(), name)
+        check_ticket(ticket, task)
+        return ticket
+
     def day(self, task_id):
         check(task_id, 'Task', 'task_id')
-        curriculum, _ = self.curriculum()
-        v2 = curriculum['v2']
-        task = next((t for t in v2['task-registry.json'] if t['id'] == task_id), None)
+        docs, _ = scan(self.root, paths=[REGISTRY])
+        task = next((t for t in docs[REGISTRY] if t['id'] == task_id), None)
         require(task, task_id, 'unknown task')
-        key = task['ticket'].removeprefix('accelerator/')
-        ticket = v2.get(key, {})
-        require(ticket.get('id') == task_id or
-                (not ticket and task['planning_status'] == 'REGISTRY_ONLY'), key, 'invalid ticket')
+        try:
+            ticket = self.ticket(task) or {}
+        except ValueError as exc:
+            return {**task, 'lesson': {}, 'materials': [], 'ticket_error': str(exc)}
         prefix = f"w{task['week']:02}/day{task['day']:02}/"
         assets = {}
         directory = self.resolve('labs/'+prefix)

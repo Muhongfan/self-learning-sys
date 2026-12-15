@@ -5,3 +5,7 @@ def today(app):
 
 def materials(app, name):
     return app.loader.material(app.state.status()['task_id'], name)
+
+
+def readiness(app, task_id):
+    return app.state.readiness(task_id)

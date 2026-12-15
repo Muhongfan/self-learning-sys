@@ -143,3 +143,21 @@ def check(v, spec, path):
         except ValueError as exc:
             raise ValueError(f'{path}: {exc}') from exc
         require(valid, path, f'expected {spec}')
+
+
+def check_ticket(ticket, task):
+    """Validate the V2 fields needed to start work. Drafts may be incomplete."""
+    path = task['ticket']
+    check(ticket, 'Map', path)
+    require(ticket.get('id') == task['id'], path+'.id', 'task mismatch')
+    status = ticket.get('planning_status')
+    require(status in ('DETAILED', 'DRAFT'), path+'.planning_status', 'invalid ticket status')
+    if status == 'DRAFT':
+        return
+    for name in ('implementation', 'verification'):
+        check(ticket.get(name), 'S[+]', path+'.'+name)
+    files = ticket.get('deliverables')
+    check(files, 'Path[+]', path+'.deliverables')
+    require(len(files) == len(set(files)), path+'.deliverables', 'duplicate file')
+    if 'prerequisites' in ticket:
+        require(ticket['prerequisites'] == task.get('prerequisites'), path+'.prerequisites', 'registry mismatch')

@@ -13,14 +13,18 @@
 <main>
 <p id="notice" role="status" hidden></p>
 <section id="today" hidden>
-<div class="hero"><div><small id="week"></small><h1 id="topic"></h1><span id="badge"></span></div>
+<div class="hero"><div><small id="week"></small><h1 id="topic"></h1><span id="badge"></span><p id="todayReason" role="status"></p></div>
 <div class="meter"><small>Course progress</small><b id="count"></b><progress></progress><a class="btn" href="#submit">Open workspace →</a></div></div>
-<div class="grid"><div id="lesson"></div><aside><article><h2>Lab materials</h2><div id="files"></div></article><div id="checks"></div></aside></div>
+<div class="grid"><div id="lesson"></div><aside><article><h2>Lab materials</h2><div id="files"></div></article><div id="checks"></div>
+<article><details><summary>Check lesson readiness</summary>
+<form id="lookup"><label>Task ID<input name="task" required placeholder="ENG-Wnn-Dnn"></label>
+<button>Check readiness</button> <p id="lookupResult" role="status"></p></form>
+</details></article></aside></div>
 <dialog><form method="dialog"><button>Close</button></form><h2 id="filename"></h2><pre id="text"></pre></dialog>
 </section>
 <section id="submit" hidden>
 <small>SUBMIT</small><h1>Workspace</h1>
-<h2 id="task"></h2><pre id="rework" hidden></pre>
+<h2 id="task"></h2><p id="workReason" role="status"></p><pre id="rework" hidden></pre>
 <div class="panel" id="work" hidden>
 <button id="prepare">Prepare or load workspace</button>
 <p>Only missing files are created. Edit here or reload after making changes in a local editor.</p>

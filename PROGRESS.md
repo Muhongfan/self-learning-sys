@@ -6,7 +6,7 @@ This summary draws on existing delivery records. The 4.2 design has been accepte
 
 ## Current task
 
-No active implementation. F-017 is awaiting acceptance.
+No active implementation. F-006 and F-017 are awaiting acceptance.
 
 ## Parking lot
 
@@ -39,7 +39,7 @@ The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and orde
 | --- | --- | --- | --- | --- | --- |
 | F-004 | 4.3 Local version control | P0 | Awaiting acceptance | AI creates or reuses a task branch and commits only specified files after validation. Code can be rolled back. Personal records, assignments and keys stay out of Git | Local baseline `5c96593`. Temporary repositories verified automatic commits, reuse, sensitive path and credential blocking, no commit on failed tests and rollback preserving 18 sample files and assignments. All 23 tests and sample validation passed. [PR #1](https://github.com/Muhongfan/self-learning-sys/pull/1) merged `feat/f-004-local-workflow` at `e48c8ff`. Local main fast-forwarded. Teaching and lab materials remain excluded. Rollback with real records remains untested |
 | F-005 | 4.3 Stable regression tests | P0 | Awaiting acceptance | Repeated runs of both rejected requests return expected codes without broken pipes and retain the real HTTP handler | Reproduced a broken pipe when sending a body after early rejection. Queued small requests on a socket pair before starting the real handler. Both cases passed 50 runs each and all 21 tests passed. Real TCP remains untested |
-| F-006 | 4.3 Course readiness checks | P0 | Unscheduled | W1D2 can continue. W2D1 shows missing tickets and W3D1 shows draft status. Neither can start formally or go to review | Read status from actual tickets and reuse legacy weekly readiness cases |
+| F-006 | 4.3 Course readiness checks | P0 | Awaiting acceptance | W1D2 can continue. W2D1 shows missing tickets and W3D1 shows draft status. Neither can start formally or go to review | Read-only checks confirmed W1D2 ready with eight deliverables, W2D1 missing and W3D1 draft. All 27 tests and sample validation passed in temporary copies, including direct writes, external submissions, ticket changes and replay. JS syntax and simulated DOM checks passed (20,174 bytes of static assets). Browser access unavailable. Verify Today and Workspace in a browser using the [daily guide](DAILY.md#check-lesson-readiness) |
 | F-007 | 4.3 Bind real tests to evidence | P0 | Unscheduled | Block review after failed or missing tests, source edits or forged logs. Save actual output, environment and source digest on success | Test failure paths in a Day 2 copy before adding isolated execution |
 | F-008 | 4.3 Per-criterion review and personal authorization | P0 | Unscheduled | Each criterion has reasoning and snapshot evidence. Missing items, major defects, replaced reviews or missing authorization prevent passing | Unify rules for AI, manual imports and external paths |
 | F-009 | 4.3 Historical evidence audit and compatibility | P1 | Unscheduled | Replay historical events unchanged, locate tampering and provide a way to resume legacy pending reviews | Save historical compatibility examples first. Design version fields with F-007 |

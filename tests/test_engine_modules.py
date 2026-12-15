@@ -61,6 +61,11 @@ class StateTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)/'data'
         build(self.root)
+        # These append tests exercise a separate task with no dependencies.
+        registry = self.root/'curriculum/v2/task-registry.json'
+        rows = json.loads(registry.read_text())
+        rows[2]['prerequisites'] = []
+        registry.write_text(json.dumps(rows))
         self.engine = StateEngine(self.root)
 
     def append(self, to, **kw):

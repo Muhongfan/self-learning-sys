@@ -13,7 +13,8 @@ from .api import today, submit, generate
 STATIC = Path(__file__).parent/'static'
 FILES = {'/': 'index.html', '/index.html': 'index.html', '/css/style.css': 'css/style.css',
          **{f'/js/{k}.js': f'js/{k}.js' for k in ('app','api','today','submit','generate')}}
-GET = {'/api/today': today.today, '/api/state': submit.state, '/api/materials': today.materials}
+GET = {'/api/today': today.today, '/api/readiness': today.readiness,
+       '/api/state': submit.state, '/api/materials': today.materials}
 POST = {'/api/workspace': submit.prepare, '/api/workspace/save': submit.save,
         '/api/collect': submit.collect, '/api/review/info': submit.review_info,
         '/api/review': submit.review, '/api/submit': submit.submit, '/api/generate': generate.generate, '/api/drafts/save': generate.save}

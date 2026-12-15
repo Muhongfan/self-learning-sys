@@ -53,7 +53,9 @@ def build(root):
         files = ['notes.md', name, 'result.json']
         if day == 2:
             files += [f'practice-{i}.txt' for i in range(5)]
-        write(V2+ticket, dict(id=task, deliverables=files, learning_goals=['Example']))
+        write(V2+ticket, dict(id=task, planning_status='DETAILED', deliverables=files,
+                              implementation=['Practice'], verification=['Check the result'],
+                              learning_goals=['Example']))
         registry.append(dict(id=task, ticket='accelerator/'+ticket, week=1, day=day,
                              topic='Example', prerequisites=[registry[-1]['id']] if registry else []))
     write(REGISTRY, registry)
