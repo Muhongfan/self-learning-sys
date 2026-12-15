@@ -12,6 +12,14 @@ Follow `features/ → engine/ → data/`. Keep business rules in the engine and 
 
 Update `PROGRESS.md` during development, when blocked, after verification and at acceptance as specified in `PROCESS.md`. Reread the latest progress before writing and preserve updates to other tasks. At handoff, state what you verified, what remains unverified and what comes next. Never put development progress in learner records.
 
+## Task focus
+
+Keep one implementation active at a time. Record its goal, boundaries and acceptance criteria in [PROGRESS.md](PROGRESS.md#current-task). Follow the [parking lot workflow](PROCESS.md#parking-lot) when a side issue comes up.
+
+- Answer side questions briefly and resume the active task. Keep standalone discussions read-only. Preserve deferred issues during development without implementing them or silently expanding scope.
+- Fix regressions introduced by this task and make the minimum changes needed to meet its agreed criteria. Ask before a larger expansion. Pause affected operations for serious safety or data risks.
+- Change scope or switch tasks only on explicit direction. At handoff, summarize parked issues and wait for the user to choose the next task.
+
 ## Git Workflow
 
 For every task, read the project documents in the order above, then read and follow the [Git safety policy](GIT_POLICY.md). Run `git status` and `git branch --show-current`. Discussions and assessments are read-only.
