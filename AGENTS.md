@@ -27,6 +27,7 @@ Keep one implementation active at a time. Record its goal, boundaries and accept
 - Change only what the agreed goal requires. Correct regressions caused by your own edits. Never bundle unrelated fixes, optimizations or refactoring into the task.
 - Whether the user mentions a side issue in passing or you discover it during inspection, discuss it briefly and park it. Never implement it in the same turn. Resume unaffected work. Keep standalone discussions read-only.
 - If a separate issue blocks progress, pause the affected work, explain the dependency and wait for the user's decision. Report serious safety or data risks immediately. Require explicit direction to change scope or switch tasks.
+- Before resuming a paused task, compare its checkpoint with the actual branch and pending edits. On a mismatch, stop before any work on the task, even if an append seems safe. Preserve the checkpoint and all edits, report the difference and wait for explicit instructions. A request to resume alone cannot resolve a mismatch.
 - End every development reply with the exact heading `### 📝 延后处理清单 (TODO)` and follow the [reply format](PROCESS.md#development-replies). Write `暂无` when empty. Otherwise summarize each issue, its impact and a suggested next step, then ask whether to wait until the current task is accepted.
 
 ## Git Workflow

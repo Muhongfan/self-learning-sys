@@ -23,7 +23,7 @@ Use your own words. The examples below describe intent. No special commands are 
 | “What did we decide about P-001?” | Recall the conclusion and open questions without starting work. |
 | “Include this in the current task” | On explicit follow-up, update the criteria if the change serves the same goal. Keep independent fixes separate. |
 | “Pause this and fix that first” | Record the branch, last verified step, outstanding edits and next step. Mark the current task paused, preserve its work and follow the Git safety policy before switching. |
-| “Resume the previous task” | Restore its recorded scope, check branch and code against the checkpoint and continue from the next unfinished step. |
+| “Resume the previous task” | Check the recorded scope, branch, last verification, outstanding edits and next step against the working tree. Continue only when they match. |
 | “Show me what’s left” | Summarize open items and recommend a next step. Wait for a selection. |
 | “Implement P-001 next” | Record the selection. Wait for acceptance of the active task before starting the selected work unless the user explicitly pauses and switches tasks. |
 
@@ -46,6 +46,8 @@ End every development reply with a separate section headed exactly `### 📝 延
 During development, capture concrete unrelated bugs, improvements and unresolved decisions at the next progress update. Keep the current implementation focused. A standalone discussion stays read-only unless the user asks to save it. An explicit request to park an issue authorizes a documentation update only. A request to register it in the formal backlog follows the registration process above.
 
 ### Keeping context
+
+When a paused task's checkpoint disagrees with the branch or code, keep the task paused or blocked. Preserve the original checkpoint, including the expected edit. Only a blocker note in the progress record is allowed. Report the affected file and expected and observed state without exposing private content. Ask the user which state to use and wait for a decision before editing, switching branches or marking work complete. A checkpoint conflict belongs to the paused task. Report it in the handoff body.
 
 Search existing feature and parking lot entries first, including checkpoints on paused branches before switching. Reuse an existing ID and add only new context. Otherwise assign the next unused P-number starting at P-001. Record the originating task, symptom, impact, discussion outcome, options, remaining questions and next decision. Exclude private data. Mark items open or deferred. Update their status when the user selects, dismisses, includes or promotes them. Retain the decision and any destination F-number for traceability. Never reuse an ID.
 
