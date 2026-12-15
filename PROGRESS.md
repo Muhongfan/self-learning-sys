@@ -44,13 +44,38 @@ The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and orde
 | F-008 | 4.3 Per-criterion review and personal authorization | P0 | Unscheduled | Each criterion has reasoning and snapshot evidence. Missing items, major defects, replaced reviews or missing authorization prevent passing | Unify rules for AI, manual imports and external paths |
 | F-009 | 4.3 Historical evidence audit and compatibility | P1 | Unscheduled | Replay historical events unchanged, locate tampering and provide a way to resume legacy pending reviews | Save historical compatibility examples first. Design version fields with F-007 |
 | F-010 | 4.4 Browse V3 courses | P1 | Unscheduled | Browse goals, reading, practice, self-checks and reflection by phase, week and day without recording events | Reuse the loader and verify on-demand single-lesson views |
-| F-011 | 4.4 Course approval and publication | P1 | Unscheduled | Approved courses have versions, sources and reversible publication records. Drafts never automatically become daily lessons | Fill Week 2 gaps first. Design separate V2 additions and V3 publication mappings |
+| F-011 | 4.4 Course quality review, approval and publication | P1 | Unscheduled | Show [Foundation and Senior course reviews](#f-011-course-quality-review) together. Foundation alone determines the quality pass. Senior gaps never block approval or publication. Publish only explicitly approved versions with sources and rollback history. Drafts never become daily lessons automatically | Start with Week 2 V2 tickets. Test both review levels and publication decisions before designing V3 mappings |
 | F-012 | 4.5 Independent assessment | P1 | Unscheduled | Withhold answers during assessments. Allow review after submission and trace original answers, defense and transfer questions | Model the workflow on W1D7 |
 | F-013 | 4.5 Weekly acceptance and remediation | P1 | Unscheduled | Show specific gaps and remedial exercises when criteria are unmet. Time alone never advances progress | Check legacy weekly thresholds, scoring dimensions and milestones |
 | F-014 | 4.6 Calendar and submission history | P2 | Unscheduled | Show activity, submissions and revisions by local date. Statistics trace to events without writes | Build read-only queries from events and snapshots and verify date boundaries |
 | F-015 | 4.6 Skills matrix and weekly reports | P2 | Unscheduled | Trace trends, weaknesses, rework causes and phase reports to acceptance records. Mark missing data as unknown | Aggregate criteria and scores from F-008 and F-013 |
 | F-016 | English translation | | Awaiting acceptance | Use English throughout tracked documents, UI, prompts, messages and tests while preserving learner data and course materials | All 23 tests and sample schema validation passed in a temporary copy. JavaScript syntax passed. Static assets total 19,158 bytes. Check Today, Workspace and AI Lesson Builder in a browser and verify English output with a configured model |
 | F-017 | Keep side discussions separate from active work | | Awaiting acceptance | Discuss, park and retrieve an issue without changing the active task. Never fix side issues in the discovery turn. End every development reply with the required TODO section and either an empty marker or a deferral question. Require explicit scope changes or task selection | Checked links, heading, empty marker and scope rules. Try a side suggestion and a blocking issue, then recall the parked item by ID and resume across sessions |
+
+## F-011 Course quality review
+
+Review the teaching materials for a specific course version. Learner submissions, learner performance and personal pass decisions remain outside F-011. Discuss those separately later. Course review never changes learning history.
+
+Maintain two independently versioned sets of criteria by learning stage and lesson type. Show both on the same review page, including the applicable stage, results, supporting course material and missing items. Assess only the Senior expectations appropriate to the stage. Track broader coverage across the module.
+
+| Review area | Foundation (required) | Senior (advisory) |
+| --- | --- | --- |
+| Structure | Valid identifiers, prerequisite order, task mapping and working material references | Connect concepts across modules and expose architectural boundaries and dependencies |
+| Completeness | Clear goals, explanations, readings, exercises, deliverables and verifiable criteria with no placeholders | Include realistic constraints, alternatives and explicit engineering trade-offs in the exercises and criteria |
+| Accuracy and sources | Check technical claims, versions and references. Record sources and access dates | Explain limits, conflicting recommendations and how version changes affect design choices |
+| Engineering depth | Teach the mechanism, a working implementation, common errors and essential tests | Require reasoning about failure modes, performance, maintainability and production decisions where relevant |
+| Teaching and practice | Match objectives to feasible tasks, environment, time budget and verification steps | Provide opportunities to measure outcomes, defend decisions and transfer knowledge to a new situation |
+
+Use deterministic checks for structure and required content. AI may assist with qualitative review. Show the reviewer the evidence and unresolved issues. A Senior topic mentioned only in prose does not demonstrate coverage when the criterion calls for practice.
+
+| Foundation | Senior | Expected course review and available actions |
+| --- | --- | --- |
+| Any required criterion unmet | Any result | Require revision before approval. Senior strengths cannot compensate for missing Foundation requirements |
+| All required criteria met | Met | Show **Foundation passed** and **Senior met**. Allow explicit approval |
+| All required criteria met | Partial or unmet | Show **Foundation passed** and **Senior standard not met** together. Identify each gap, its location or missing material, and a suggested improvement. Let the reviewer continue to approval or revise voluntarily |
+| All required criteria met | Not applicable or not assessed | Show the exact status and reason. Never count either as Senior met. Allow explicit approval |
+
+Keep the Senior result visible with the published version. Senior gaps alone never force rework or block an otherwise ready lesson in F-006. A quality pass does not activate a draft. Require explicit approval of the reviewed version and a separate publication action. Preserve sources, change summaries and review history on revision or rollback. Recheck changed content before approving it again.
 
 ## Selective migration
 
