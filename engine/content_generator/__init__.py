@@ -38,7 +38,7 @@ class ContentGenerator:
 
     def preview(self, topic):
         check(topic, 'S', 'topic')
-        require(len(topic) <= 500, 'topic', '主题最多 500 字')
+        require(len(topic) <= 500, 'topic', 'Limit the topic to 500 characters')
         curriculum, _ = self.loader.curriculum()
         work = curriculum['v3']['daily-work.json']
         example = next(iter(work['units'].values()))[0]
@@ -53,10 +53,10 @@ class ContentGenerator:
         return dict(result, id=key)
 
     def save(self, id, confirmed):
-        require(confirmed is True, 'confirmed', '需要本人确认保存')
+        require(confirmed is True, 'confirmed', 'Confirm that you want to save this draft')
         check(id, 'S', 'id')
         with self.lock:
-            require(id in self.pending, 'id', '预览已过期或已保存')
+            require(id in self.pending, 'id', 'This preview has expired or was already saved')
             entry = self.pending[id]
             curriculum, _ = self.loader.curriculum()
             validate_lesson(entry['draft'], curriculum['v3']['daily-work.json']['sources'])
@@ -74,7 +74,7 @@ class ContentGenerator:
 
 def chat_provider(prompt, context):
     """Use an explicitly configured Chat Completions compatible endpoint."""
-    return _chat('根据主题生成一节中文新课。只返回符合 example 全部字段、类型和固定状态的 JSON 对象。仅引用 sources 中的 ID，references 保持空数组。', dict(context, topic=prompt))
+    return _chat('Create a lesson in English on the requested topic. Return only a JSON object matching all fields, types and fixed status values in example. Cite only IDs from sources and leave references empty.', dict(context, topic=prompt))
 
 
 def review_provider(instruction, evidence):
@@ -85,10 +85,10 @@ def _chat(instruction, payload):
     url = os.getenv('LEARNING_AI_URL', '')
     model = os.getenv('LEARNING_AI_MODEL')
     if not url or not model:
-        raise RuntimeError('请配置 LEARNING_AI_URL 和 LEARNING_AI_MODEL 后启动服务')
+        raise RuntimeError('Set LEARNING_AI_URL and LEARNING_AI_MODEL before starting the service')
     parts = urlsplit(url)
     require(parts.scheme == 'https' or (parts.scheme == 'http' and parts.hostname in
-            ('localhost','127.0.0.1','::1')), 'URL', '远程 AI 服务需要 HTTPS')
+            ('localhost','127.0.0.1','::1')), 'URL', 'Remote AI services require HTTPS')
     body = {'model': model, 'messages': [
         {'role':'system','content':instruction},
         {'role':'user','content':json.dumps(payload, ensure_ascii=False)}]}
@@ -100,4 +100,4 @@ def _chat(instruction, payload):
         with urlopen(request, timeout=90) as response:
             return json.load(response)['choices'][0]['message']['content']
     except (OSError, ValueError, IndexError, KeyError, TypeError) as exc:
-        raise RuntimeError('AI 服务请求失败，请检查模型、地址与凭据') from exc
+        raise RuntimeError('AI request failed. Check the model, URL and credentials') from exc

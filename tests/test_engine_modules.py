@@ -64,7 +64,7 @@ class StateTests(unittest.TestCase):
         self.engine = StateEngine(self.root)
 
     def append(self, to, **kw):
-        return self.engine.append(task_id=self.task, to=to, note='学习测试', **kw)
+        return self.engine.append(task_id=self.task, to=to, note='Study test', **kw)
 
     def evidence(self, kind, filename):
         name = f'evidence/{self.task}/{kind}s/test/{filename}'

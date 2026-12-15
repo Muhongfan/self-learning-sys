@@ -1,36 +1,36 @@
-# 学习系统三层架构
+# Learning system architecture
 
-本系统采用严格的三层隔离架构。按职责从底层到上层排列为数据层、引擎层、功能层。**唯一允许的跨层依赖方向为 `features/ → engine/ → data/`**。返回值沿调用链返回，不构成反向依赖。
+The system has three isolated layers. **Cross-layer dependencies may only follow `features/ → engine/ → data/`.** Results return along the call path without creating reverse dependencies.
 
-## 物理边界
+## Directory boundaries
 
-| 目录 | 唯一职责 | 禁止事项 |
+| Directory | Sole responsibility | Restrictions |
 | --- | --- | --- |
-| `data/` | 纯静态学习资产与状态事实，0 系统代码 | 不放服务、脚本、界面、业务规则实现或可加载插件 |
-| `engine/` | 纯后台核心业务逻辑，0 界面代码 | 不导入功能层，不生成页面或操作界面 |
-| `features/` | 纯粹的用户交互与界面展示，0 业务逻辑 | 不自行解析存储文件、推算进度、判定通过或调用 AI |
+| `data/` | Static learning assets and recorded facts | No system code, services, scripts, interfaces, business logic or loadable plugins |
+| `engine/` | Backend business logic | No UI, feature imports, page generation or interactive controls |
+| `features/` | User interaction and presentation | No business logic, direct storage parsing, progress calculation, pass decisions or direct AI calls |
 
-数据层下的 `curriculum/` 保存教材和课程草案，`labs/` 保存实验题目与静态材料，`projects/` 保存历史及作品项目资料，`user_records/` 保存学习事件、派生快照和证据。既有提交中的源码、测试和教材中的命令只作为静态学习材料或历史证据保留，系统不得导入或执行。
+Within the data layer, `curriculum/` stores teaching materials and course drafts, `labs/` stores exercises and static materials, `projects/` stores project history and work samples, and `user_records/` stores events, derived snapshots and evidence. Treat source code and tests in existing submissions and commands in teaching materials as static content or historical evidence only. Never import or execute them.
 
-## 单向调用铁律
+## One-way dependencies
 
-- 功能层只向引擎公开接口提交请求、接收结果和展示错误。开发、构建和运行阶段都禁止直接读写、导入、静态挂载或通过 URL 获取 `data/` 文件。
-- 禁止将课程、题库、证据或进度硬编码或打包进 HTML、前端脚本和静态资源。禁止重建曾将数据塞入页面的 2.26 MB `index.html`。页面按需请求当前视图所需数据。
-- 数据文件不依赖上层。只有引擎负责解释逻辑路径、校验输入和访问数据。格式以 [SCHEMA.md](SCHEMA.md) 为准。
+- Features submit requests to public engine interfaces, receive results and display errors. Never read, write, import, statically mount or access `data/` files by URL from the feature layer during development, builds or runtime.
+- Never hardcode or bundle courses, question banks, evidence or progress into HTML, frontend scripts or static assets. Do not recreate the 2.26 MB `index.html` that embedded the data. Request only what the current view needs.
+- Data files have no dependencies on higher layers. Only the engine interprets logical paths, validates input and accesses data. Follow [the schema](SCHEMA.md).
 
-## 引擎内部隔离
+## Engine isolation
 
-四个模块均无界面，通过明确的输入和返回值协作，不共享可变全局状态，不循环依赖。
+The four modules have no UI. They collaborate through explicit inputs and return values, without shared mutable globals or circular dependencies.
 
-| 目录 | 职责与权限 |
+| Directory | Responsibilities and permissions |
 | --- | --- |
-| `engine/state_engine/` | 独占学习状态写入。按序重放 `state/events.jsonl` 计算 `state/current.json`，两者均位于 `data/user_records/`。事件为事实源，快照可重建。重放失败保留原快照并报告错误。 |
-| `engine/content_generator/` | 调用 AI 生成新课草稿，返回经校验的草稿供审核。不得直接激活课程或写入学习进度。 |
-| `engine/schema_validator/` | 对传入的数据校验字段、类型、版本和引用，返回定位明确的错误。不得改写数据或决定学习结果。 |
-| `engine/curriculum_loader/` | 只读教材与实验数据，解析路径、关联课程和日课，校验后返回结构化内容。不得生成课程或修改状态。 |
+| `engine/state_engine/` | Sole writer of learning state. Replay `state/events.jsonl` in order to derive `state/current.json`, both under `data/user_records/`. Events are authoritative. Snapshots can be rebuilt. On replay failure preserve the previous snapshot and report the error. |
+| `engine/content_generator/` | Ask AI to generate lesson drafts and return validated drafts for review. Never activate courses or write learning progress. |
+| `engine/schema_validator/` | Validate fields, types, versions and references in supplied data. Report precise error locations. Never rewrite data or determine learning outcomes. |
+| `engine/curriculum_loader/` | Read teaching and lab materials, resolve paths, associate courses with daily lessons and return validated structured content. Never generate courses or change state. |
 
-其他三个模块可调用校验器。需要教材上下文时通过加载器获取。校验器不回调调用方。状态转换和重放只由状态引擎决定。
+The other three modules may call the validator. Use the loader for curriculum context. The validator never calls back into callers. Only the state engine handles transitions and replay.
 
-## 开发进度与学习进度物理隔离
+## Separate development and learning progress
 
-`PROGRESS.md`、`features.json` 等系统开发记录只放在仓库根目录或专用开发文档区（如 `docs/development/`）。绝不写入 `data/user_records/`。开发任务完成、生成教材和界面操作本身均不得自动记为学习通过。
+Keep development records such as `PROGRESS.md` and `features.json` at the repository root or in a dedicated area such as `docs/development/`. Never write them to `data/user_records/`. Completing development tasks, generating materials and interacting with the UI must never automatically mark learning tasks as passed.

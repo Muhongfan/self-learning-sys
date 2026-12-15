@@ -1,62 +1,63 @@
-# 学习系统开发进度
+# Learning system development progress
 
-当前阶段 **4.2** · 最近更新 **2026-12-15** · [协作流程](PROCESS.md) · [每日使用说明](DAILY.md)
+Current phase **4.2** · Updated **2026-12-15** · [Collaboration process](PROCESS.md) · [Daily guide](DAILY.md)
 
-以下按已有交付记录整理。4.2 设计方案已验收，实际功能的验收单独记录。
+This summary draws on existing delivery records. The 4.2 design has been accepted. Each implementation has its own acceptance record.
 
-## 当前阶段
+## Current phase
 
-| 编号 | 功能 | 状态 | 已验证 | 下一步与验收条件 |
+| ID | Feature | Status | Verified | Next steps and acceptance criteria |
 | --- | --- | --- | --- | --- |
-| F-001 | 双击启动并进入 Today | 待验收 | 模拟默认端口可用和占用两种情况，启动逻辑测试通过 | 在 Mac 双击 start.command，确认自动显示今日日课。再次启动时应使用可用端口正常打开 |
-| F-002 | 学习工作区与自动收集证据 | 待验收 | 临时副本验证了 Day 2 的 8 项交付物、保存冲突和提交快照 | 核对载入后保留已有编辑，提交无需手填证据路径。试提交使用临时副本 |
-| F-003 | AI 评审与本人授权 | 待验收 | 模拟 AI、手动导入、摘要匹配、返工和授权保护测试通过 | 使用临时作业和已配置的模型验证在线评审，确认意见关联本次提交且不会自动通过 |
+| F-001 | Double-click to launch Today | Awaiting acceptance | Startup tests simulated both free and occupied default ports | On a Mac, double-click start.command and confirm that today’s lesson opens automatically. Launch again and confirm it opens on an available port |
+| F-002 | Workspace and automatic evidence collection | Awaiting acceptance | Verified eight Day 2 deliverables, save conflicts and submission snapshots in a temporary copy | Confirm that loading preserves edits and submission requires no manual evidence paths. Use a temporary copy for trial submissions |
+| F-003 | AI review and personal authorization | Awaiting acceptance | Mock AI, manual import, digest matching, rework and authorization checks passed | Use a temporary assignment and configured model to verify online review, feedback linked to the current submission and no automatic pass |
 
-### 最近一次测试记录
+### Phase 4.2 test record
 
-2026-12-14 的交付报告记录了 21 项测试通过，前端资源共 18,987 字节。HTTP 测试在受限环境使用套接字对。真实浏览器启动与在线模型调用仍待验证。
+The 2026-12-14 delivery report recorded 21 passing tests and 18,987 bytes of frontend assets. HTTP tests used socket pairs in a restricted environment. Browser launch and live model calls still need verification.
 
-复测命令为 `python3 -B -m unittest discover -s tests -v` 和 `python3 -B -m engine.schema_validator`。
+Rerun with `python3 -B -m unittest discover -s tests -v` and `python3 -B -m engine.schema_validator` in a temporary copy with sample data.
 
-后续对比复测发现套接字对下的 `test_isolation` 和 `test_invalid_requests` 间歇出现 `BrokenPipeError`。Day 2 临时副本中，含失败日志的占位作业仍可送审。两项分别由 F-005、F-007 跟踪。
+Follow-up comparisons found intermittent `BrokenPipeError` in `test_isolation` and `test_invalid_requests` with socket pairs. A placeholder assignment with failing logs could still be submitted in a temporary Day 2 copy. F-005 and F-007 track these issues respectively.
 
-## 已确认路线与需求池
+## Agreed roadmap and backlog
 
-2026-12-14 确认 4.3–4.6 方向。以下编号、拆分和顺序为实施建议，待排期表示尚未开始。4.2 的三项实测保留原编号。下一可用编号为 F-016。
+The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and order below are implementation recommendations. Unscheduled work has yet to start. The three pending 4.2 manual checks retain their IDs. The next available ID is F-017.
 
-| 编号 | 阶段与用户目标 | 优先级 | 状态 | 验收条件 | 下一步 |
+| ID | Phase and user goal | Priority | Status | Acceptance criteria | Next steps |
 | --- | --- | --- | --- | --- | --- |
-| F-004 | 4.3 本地代码版本管理 | P0 | 待验收 | AI 按任务自动建分支或复用，验证通过后仅提交指定文件。能回退代码，个人档案、作业和密钥不进入版本库 | 本地基线 `5c96593`。临时仓库验证自动提交、复用、敏感路径与凭据拦截、测试失败不提交，以及回退后 18 个模拟数据文件和作业不变。23 项测试及模拟数据校验通过。保留在 `feat/f-004-local-workflow`，待 PR 集成。教材和实验材料未准入，未测真实档案回退和远端流程 |
-| F-005 | 4.3 稳定回归测试 | P0 | 待验收 | 两个拒绝请求用例重复运行均收到预期错误码，无断管，保留真实 HTTP 处理器 | 已复现提前拒绝时正文写入断管。套接字对先排入小请求再启动真实处理器，两个用例各 50 次及全套 21 项通过。待验收，未实测真实 TCP |
-| F-006 | 4.3 课程就绪检查 | P0 | 待排期 | W1D2 可继续，W2D1 缺票、W3D1 草稿可查看原因，不能正式开始或送审 | 从实际票据读取状态，复用旧系统周就绪检查案例 |
-| F-007 | 4.3 真实测试与证据绑定 | P0 | 待排期 | 测试失败、未运行、改动源码或伪造日志均不能送审。真实通过后自动保存输出、环境和源码摘要 | 在 Day 2 临时副本先测失败路径，再接隔离执行 |
-| F-008 | 4.3 逐项评审和本人授权 | P0 | 待排期 | 每条标准都有理由和快照证据。漏项、重大缺陷、评审被替换或未经授权均不能通过 | 统一 AI、手动导入及外部路径的验收规则 |
-| F-009 | 4.3 历史证据审计与兼容 | P1 | 待排期 | 历史事件原样重放，篡改新证据能定位，旧待审包有明确续办路径 | 先保存兼容测试样例，与 F-007 一起设计版本字段 |
-| F-010 | 4.4 V3 课程浏览 | P1 | 待排期 | 按阶段、周、日浏览目标、阅读、实践、自检与复盘，浏览不写学习事件 | 复用课程加载器，按需取单课并验证页面 |
-| F-011 | 4.4 课程审核与发布 | P1 | 待排期 | 经审核的课程有版本、来源和可回退的发布记录。草稿不能自动成为日课 | 优先补齐第 2 周。分别设计 V2 补课和 V3 发布映射 |
-| F-012 | 4.5 独立考核 | P1 | 待排期 | 考核期间系统不提供答案，交卷后可评审，原答、答辩和迁移题可追溯 | 以 W1D7 为样例定义独立考核证据 |
-| F-013 | 4.5 周度验收与补强 | P1 | 待排期 | 未达标显示具体缺口和补强练习，不能因时间推进自动过关 | 核对旧系统各周门槛、评分维度及里程碑 |
-| F-014 | 4.6 日历和提交历史 | P2 | 待排期 | 按本地日期展示学习活动、提交与返工，统计可追溯到事件，无写入 | 从事件和快照建立只读查询，验证跨日边界 |
-| F-015 | 4.6 能力矩阵与周报 | P2 | 待排期 | 趋势、薄弱项、返工原因和阶段报告可追溯到验收记录，缺数据标为未知 | 基于 F-008、F-013 的标准和评分做汇总 |
+| F-004 | 4.3 Local version control | P0 | Awaiting acceptance | AI creates or reuses a task branch and commits only specified files after validation. Code can be rolled back. Personal records, assignments and keys stay out of Git | Local baseline `5c96593`. Temporary repositories verified automatic commits, reuse, sensitive path and credential blocking, no commit on failed tests and rollback preserving 18 sample files and assignments. All 23 tests and sample validation passed. [PR #1](https://github.com/Muhongfan/self-learning-sys/pull/1) merged `feat/f-004-local-workflow` at `e48c8ff`. Local main fast-forwarded. Teaching and lab materials remain excluded. Rollback with real records remains untested |
+| F-005 | 4.3 Stable regression tests | P0 | Awaiting acceptance | Repeated runs of both rejected requests return expected codes without broken pipes and retain the real HTTP handler | Reproduced a broken pipe when sending a body after early rejection. Queued small requests on a socket pair before starting the real handler. Both cases passed 50 runs each and all 21 tests passed. Real TCP remains untested |
+| F-006 | 4.3 Course readiness checks | P0 | Unscheduled | W1D2 can continue. W2D1 shows missing tickets and W3D1 shows draft status. Neither can start formally or go to review | Read status from actual tickets and reuse legacy weekly readiness cases |
+| F-007 | 4.3 Bind real tests to evidence | P0 | Unscheduled | Block review after failed or missing tests, source edits or forged logs. Save actual output, environment and source digest on success | Test failure paths in a Day 2 copy before adding isolated execution |
+| F-008 | 4.3 Per-criterion review and personal authorization | P0 | Unscheduled | Each criterion has reasoning and snapshot evidence. Missing items, major defects, replaced reviews or missing authorization prevent passing | Unify rules for AI, manual imports and external paths |
+| F-009 | 4.3 Historical evidence audit and compatibility | P1 | Unscheduled | Replay historical events unchanged, locate tampering and provide a way to resume legacy pending reviews | Save historical compatibility examples first. Design version fields with F-007 |
+| F-010 | 4.4 Browse V3 courses | P1 | Unscheduled | Browse goals, reading, practice, self-checks and reflection by phase, week and day without recording events | Reuse the loader and verify on-demand single-lesson views |
+| F-011 | 4.4 Course approval and publication | P1 | Unscheduled | Approved courses have versions, sources and reversible publication records. Drafts never automatically become daily lessons | Fill Week 2 gaps first. Design separate V2 additions and V3 publication mappings |
+| F-012 | 4.5 Independent assessment | P1 | Unscheduled | Withhold answers during assessments. Allow review after submission and trace original answers, defense and transfer questions | Model the workflow on W1D7 |
+| F-013 | 4.5 Weekly acceptance and remediation | P1 | Unscheduled | Show specific gaps and remedial exercises when criteria are unmet. Time alone never advances progress | Check legacy weekly thresholds, scoring dimensions and milestones |
+| F-014 | 4.6 Calendar and submission history | P2 | Unscheduled | Show activity, submissions and revisions by local date. Statistics trace to events without writes | Build read-only queries from events and snapshots and verify date boundaries |
+| F-015 | 4.6 Skills matrix and weekly reports | P2 | Unscheduled | Trace trends, weaknesses, rework causes and phase reports to acceptance records. Mark missing data as unknown | Aggregate criteria and scores from F-008 and F-013 |
+| F-016 | English translation | | Awaiting acceptance | Use English throughout tracked documents, UI, prompts, messages and tests while preserving learner data and course materials | All 23 tests and sample schema validation passed in a temporary copy. JavaScript syntax passed. Static assets total 19,158 bytes. Check Today, Workspace and AI Lesson Builder in a browser and verify English output with a configured model |
 
-## 选择性迁移约定
+## Selective migration
 
-以 `senior-engineering-accelerator` 为行为参考。运行时不导入旧项目、不要求旧环境、不重复复制教材。正式进度只由本项目状态引擎写入，旧账本不双写。保留 [三层边界](ARCHITECTURE.md) 与 [事件契约](SCHEMA.md)。
+Use `senior-engineering-accelerator` as a behavioral reference. Avoid runtime imports from the legacy project, dependencies on its environment and duplicate copies of teaching materials. Only this project’s state engine writes official progress. Never dual-write the legacy ledger. Preserve the [layer boundaries](ARCHITECTURE.md) and [event contract](SCHEMA.md).
 
-| 旧系统参考 | 在本项目中如何落地 |
+| Legacy reference | Implementation here |
 | --- | --- |
-| `tools/accelerator.py` 的 ready、`tools/check_ready.py` | curriculum_loader 只读实际票据，schema_validator 校验结构，state_engine 决定允许操作。区分缺课、草稿、未满足先修和环境不匹配 |
-| `tools/artifact_ownership.py`、`tools/learner_results.py`、`tools/lab_run.py` | 在 state_engine 内拆分文件清单、测试执行、证据归档。只借鉴结果格式与测试案例，禁止把教材命令交给 shell |
-| `tools/learning.py` 的 verify_package、check_review 及 `tools/study_day.py` 的 approve | schema_validator 检查证据结构，state_engine 统一判定及写入。本人确认时再次核对展示过的提交、评审摘要与事件头 |
-| `tools/v3_day.py`、`tools/check_v3_teaching.py` | 先只读展示，content_generator 只产出草稿。正式发布前单独定义教材维护入口与版本规则，不能让只读加载器写教材，也不能将 V3 ID 塞入 V2 账本 |
-| `tools/accelerator.py` 的 assessment、`tools/progress_audit.py` | 先验证独立考核和证据，再从事件派生统计。旧规则中的阈值须与当前课程版本匹配 |
+| ready in `tools/accelerator.py` and `tools/check_ready.py` | curriculum_loader reads actual tickets, schema_validator checks structure and state_engine decides allowed actions. Distinguish missing lessons, drafts, unmet prerequisites and environment mismatches |
+| `tools/artifact_ownership.py`, `tools/learner_results.py`, `tools/lab_run.py` | Split file manifests, test execution and evidence archiving within state_engine. Reuse only result formats and test cases. Never pass lesson commands to a shell |
+| verify_package and check_review in `tools/learning.py`, approve in `tools/study_day.py` | schema_validator checks the evidence structure. state_engine centralizes decisions and writes. On personal confirmation recheck the displayed submission, review digest and event head |
+| `tools/v3_day.py`, `tools/check_v3_teaching.py` | Begin with read-only views. content_generator creates drafts only. Define separate course maintenance entry points and version rules before publication. Keep the loader read-only and V3 IDs out of the V2 ledger |
+| assessment in `tools/accelerator.py` and `tools/progress_audit.py` | Verify assessments and remediation evidence before deriving statistics from events. Match legacy thresholds to the current course version |
 
-### 首个端到端样例
+## First end-to-end example
 
-1. 用临时副本保留原始账本和已通过的 Day 1 证据。先写失败、篡改、缺项、正常通过四组测试。覆盖网页 API、外部证据入口和引擎直接追加，历史重放与新写入分开处理。
-2. 用 W1D2 的 8 项交付物区分学习者原件与系统输出。学习者负责阅读笔记、学习记录、三份实践文件和测试代码。环境锁和真实测试日志由执行器生成。票据要求 Python 3.13.x，先检测环境，缺失时说明原因。
-3. 用户明确触发测试。引擎使用受控执行配置，只对独立工作区的学习者代码快照运行。隔离档案、密钥及网络，限制时间和资源。无法提供隔离时保留编辑，禁止自动执行或宣称已验证。禁止执行 data 下的材料、历史证据或任意页面命令。
-4. 测试失败只保留尝试记录。成功后绑定课程版本、输入文件摘要、真实退出码、环境和输出。修改输入需重新验证。所有入口在状态写入前复核，不能靠按钮禁用。新包标注版本，禁止新提交伪装成旧包绕过检查。
-5. 用同一份快照进行逐项评审。本人确认后才允许通过。用临时副本重放账本，核对真实档案无变化，前端静态总量不超过 100 KB。分批交付，回退代码时保留已写事件并核对读取兼容性。
+1. Preserve the original ledger and passed Day 1 evidence in a temporary copy. First write tests for failure, tampering, omissions and success. Cover web APIs, external evidence and direct engine appends. Test historical replay separately from new writes.
+2. Distinguish learner originals from system outputs for the eight W1D2 deliverables. The learner provides reading notes, study notes, three practice files and test code. The runner produces the environment lock and real test log. The ticket requires Python 3.13.x. Check availability and explain any missing environment.
+3. Require the user to trigger tests explicitly. Run only a snapshot of learner code from an independent workspace under a controlled configuration. Isolate records, secrets and network access. Limit time and resources. If isolation is unavailable, preserve edits, skip automatic execution and make no verification claim. Never execute materials or historical evidence under data or arbitrary page commands.
+4. On failure retain only an attempt record. On success bind the course version, input digests, actual exit code, environment and output. Revalidate after input changes. Recheck every entry point before persisting state, even if UI buttons are disabled. Version new packages and prevent new submissions from masquerading as legacy ones to bypass checks.
+5. Review each item against the same snapshot. Require personal confirmation to pass. Replay the ledger in a temporary copy and confirm real records remain unchanged. Keep frontend assets within 100 KB. Deliver incrementally. Preserve recorded events on code rollback and verify read compatibility.
 
-暂缓旧版大型静态看板、重复 CLI 流程和复杂提交审批。沿用本表追踪状态。涉及持久格式或权限边界的决定再单独记录。CI 在本地回归稳定后评估。
+Defer the legacy large static dashboard, duplicate CLI flows and complex submission approvals. Track work in this table. Record persistent format or permission decisions separately. Evaluate CI once local regression tests are stable.

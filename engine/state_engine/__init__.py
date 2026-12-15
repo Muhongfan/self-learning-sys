@@ -79,7 +79,7 @@ class StateEngine:
             docs, hashes = self._read()
             report = events(docs, hashes)
             if expected_head is not None:
-                require(report['head'] == expected_head, 'state', '进度已更新，请刷新')
+                require(report['head'] == expected_head, 'state', 'Progress has changed. Refresh the page')
             tasks = docs[CURRENT]['tasks']
             require(task_id in tasks, 'task_id', 'unknown task')
             row = dict(seq=report['events']+1, previous=report['head'],
@@ -137,33 +137,33 @@ class StateEngine:
             docs, hashes = self._read()
             state = self._status(docs, hashes)
             require(task_id == state['task_id'] and head == state['head'] and to in state['actions'],
-                    'state', '任务或状态已变化，请刷新')
-            require(learner_authorized is (to == 'PASSED'), 'learner_authorized', '请核实授权')
+                    'state', 'The task or its status has changed. Refresh the page')
+            require(learner_authorized is (to == 'PASSED'), 'learner_authorized', 'Check your authorization')
             evidence = {}
             if to == 'IN_PROGRESS':
-                require(path == '', 'path', '开始学习无需证据')
+                require(path == '', 'path', 'Starting a task requires no evidence')
             else:
                 check(path, 'Path', 'path')
                 kind = 'submission' if to == 'READY_FOR_REVIEW' else 'review'
                 key = 'user_records/'+path
-                require(key in docs and isinstance(docs[key], dict), 'path', '证据文件不存在或格式错误')
+                require(key in docs and isinstance(docs[key], dict), 'path', 'The evidence file is missing or invalid')
                 obj = docs[key]
                 evidence = {kind: path, kind+'_hash': hashes[key]}
                 if kind == 'submission':
                     require(obj.get('task_id') == task_id and obj.get('submission_id') == Path(path).parent.name,
-                            'manifest', '提交与任务不匹配')
+                            'manifest', 'This submission belongs to a different task')
                 else:
                     sub = state['submission']
                     digest = hashes['user_records/'+sub]
                     require(obj.get('submission_id') == Path(sub).parent.name and
-                            obj.get('manifest_sha256') == digest, 'review', '评审与本次提交不匹配')
+                            obj.get('manifest_sha256') == digest, 'review', 'The review does not match this submission')
                     evidence.update(submission=sub, submission_hash=digest)
                     if to == 'PASSED':
                         require(obj.get('verdict') == 'pass' and obj.get('acceptance_checks_passed') is True
-                                and obj.get('high_risk_defects') == [], 'review', '评审未通过')
+                                and obj.get('high_risk_defects') == [], 'review', 'The review did not pass')
                         evidence['learner_authorized'] = True
                     else:
-                        require(obj.get('verdict') == 'rework', 'review', '评审未要求返工')
+                        require(obj.get('verdict') == 'rework', 'review', 'The review did not request changes')
                         evidence['withdrawal'] = False
         return self.append(task_id=task_id, to=to, expected_head=head, note=note, **evidence)
 
@@ -173,21 +173,21 @@ class StateEngine:
         check(head, 'H', 'head')
         with self._locked(True):
             state = self._status(*self._read())
-            require((state['task_id'], state['head']) == (task_id, head), 'state', '进度已改变')
+            require((state['task_id'], state['head']) == (task_id, head), 'state', 'Progress has changed')
             if kind == 'submission':
-                require(state['status'] == 'IN_PROGRESS', 'state', '请先开始学习')
+                require(state['status'] == 'IN_PROGRESS', 'state', 'Start the task first')
                 identifier = document['submission_id']
                 check(identifier, 'H', 'submission_id')
                 name = 'manifest.json'
             else:
                 require(kind == 'review' and state['status'] == 'READY_FOR_REVIEW',
-                        'state', '请先提交审核')
+                        'state', 'Submit your work for review first')
                 identifier = head
                 name = 'review.json'
             relative = Path('evidence')/task_id/(kind+'s')/identifier/name
             target = self.root/'user_records'/relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            require(not target.exists(), 'evidence', '已保存，请刷新')
+            require(not target.exists(), 'evidence', 'Already saved. Refresh the page')
             with TemporaryDirectory(dir=self.state_dir) as tmp:
                 staged = Path(tmp)/name
                 staged.write_text(json.dumps(document, ensure_ascii=False, allow_nan=False),
@@ -200,7 +200,7 @@ class StateEngine:
             docs, hashes = self._read()
             state = self._status(docs, hashes)
             require((task_id, head, 'READY_FOR_REVIEW') ==
-                    (state['task_id'], state['head'], state['status']), 'state', '请刷新待审任务')
+                    (state['task_id'], state['head'], state['status']), 'state', 'Refresh the task awaiting review')
             key = 'user_records/'+state['submission']
             path = f'evidence/{task_id}/reviews/{head}/review.json'
             review = docs.get('user_records/'+path)

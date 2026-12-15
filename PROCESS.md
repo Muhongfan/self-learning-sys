@@ -1,31 +1,31 @@
-# 功能开发协作
+# Feature development
 
-当前阶段、需求和验收结果统一记录在 [PROGRESS.md](PROGRESS.md)。开发时遵循 [架构边界](ARCHITECTURE.md)，涉及数据格式时核对 [SCHEMA.md](SCHEMA.md)。开发记录只留在项目文档中。
+Track the current phase, requirements and acceptance results in [PROGRESS.md](PROGRESS.md). Follow the [architecture](ARCHITECTURE.md) and consult [SCHEMA.md](SCHEMA.md) for data formats. Keep development records in project documents only.
 
-## 怎样提需求
+## Making a request
 
-直接说使用场景、遇到的问题和期望结果即可。可以附截图，也可以指定优先级、限制或验收条件。无需自己编号或写技术方案。
+Describe the situation, problem and desired outcome. Screenshots, priorities, constraints and acceptance criteria are optional. You do not need to assign an ID or design a solution.
 
-- **讨论**　「我在……时遇到……，有哪些解决办法？」先讨论，不自动排期。
-- **登记**　「把刚才的想法记到需求池，先不开发。」分配编号并写下可观察的验收条件。
-- **开发**　「实现 F-004，保持原来的操作入口。」按编号推进。明确要求直接实现时，可在同一轮登记并开发。
-- **查进度**　「读 PROGRESS.md，告诉我哪些能试、哪些卡住了、下一步做什么。」
-- **验收或反馈**　「F-004 验收通过」或「F-004 在……时仍会……」。未达标时沿用原编号，记录复现步骤和预期结果。
+- **Discussion** — “I ran into this problem. What are my options?” Discuss without scheduling.
+- **Registration** — “Add that idea to the backlog for later.” Assign an ID and observable acceptance criteria.
+- **Development** — “Implement F-004 and keep the existing entry point.” Work by ID. A direct implementation request can be registered and implemented in the same turn.
+- **Progress** — “Read PROGRESS.md and tell me what I can try, what is blocked and what comes next.”
+- **Acceptance or feedback** — “I accept F-004” or “F-004 still fails when…”. Keep the same ID for unmet criteria and record reproduction steps and expected results.
 
-## 怎样维护进度
+## Maintaining progress
 
-1. 开始前先读进度表。新需求使用下一个未用的 F-编号，编号不随阶段变化。未排期的需求放入需求池，优先级不明确时留空。
-2. 每项写明用户目标、验收条件和下一步。阶段按实际计划填写。需要用户决定的范围取舍单独标注。
-3. 开始实现、发现阻塞、完成验证、收到验收反馈时更新同一条记录。更新日期，写明已验证范围、剩余工作和阻塞原因。跨会话继续时先核对代码与记录。
-4. 交付时提供可复现的测试结果和用户试用步骤。写入测试只使用临时副本。自动化测试通过后，仍须标出未完成的实测。
-5. 用户确认验收后标为已完成。若用户已指定以自动测试作为验收标准，满足该标准即可完成。无需重复确认。
+1. Read the progress table first. Use the next unused F-number. Keep IDs stable across phases. Put unscheduled requests in the backlog and leave unknown priorities blank.
+2. Record the user goal, acceptance criteria and next step. Use the planned phase. Flag scope decisions that need user input separately.
+3. Update the same entry at implementation start, when blocked, after verification and upon receiving acceptance feedback. Update the date, verified scope, remaining work and blockers. Compare code and records before resuming across sessions.
+4. Provide reproducible test results and user trial steps at handoff. Use temporary copies for write tests. Identify pending manual checks even after automated tests pass.
+5. Mark work complete after user acceptance. If the user specified automated tests as the acceptance standard, mark it complete when those tests pass without asking again.
 
-| 状态 | 含义 |
+| Status | Meaning |
 | --- | --- |
-| 待排期 | 已登记，尚未开始 |
-| 开发中 | 正在实现或修复 |
-| 受阻 | 当前无法继续，写明原因和恢复条件 |
-| 待验收 | 已交付可试用，列明待核实项 |
-| 已完成 | 达到约定验收标准 |
+| Unscheduled | Registered and awaiting scheduling |
+| In development | Implementation or repair underway |
+| Blocked | State the cause and what would allow work to resume |
+| Awaiting acceptance | Ready to try with remaining checks identified |
+| Complete | Meets the agreed acceptance standard |
 
-日常只维护进度表。复杂功能可在表下按编号补充设计、决策与测试记录，无需另建重复的任务清单。
+Maintain only the progress table for routine work. For complex features, add design, decisions and test notes under the same ID below the table. Avoid duplicate task lists.

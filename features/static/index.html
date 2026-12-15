@@ -1,61 +1,61 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>研习室 · Learning Studio</title>
+<title>Learning Studio</title>
 <link rel="stylesheet" href="/css/style.css">
 <script type="module" src="/js/app.js"></script>
 </head>
 <body>
-<header><div class="bar"><strong><i>▥</i> 研习室</strong>
-<nav><a href="#today">今日学习</a><a href="#submit">学习工作区</a><a href="#generate">AI 备课</a></nav>
-<small>● 本地运行</small></div></header>
+<header><div class="bar"><strong><i>▥</i> Learning Studio</strong>
+<nav><a href="#today">Today</a><a href="#submit">Workspace</a><a href="#generate">AI Lesson Builder</a></nav>
+<small>● Running locally</small></div></header>
 <main>
 <p id="notice" role="status" hidden></p>
 <section id="today" hidden>
 <div class="hero"><div><small id="week"></small><h1 id="topic"></h1><span id="badge"></span></div>
-<div class="meter"><small>课程进度</small><b id="count"></b><progress></progress><a class="btn" href="#submit">进入工作区　→</a></div></div>
-<div class="grid"><div id="lesson"></div><aside><article><h2>实验材料</h2><div id="files"></div></article><div id="checks"></div></aside></div>
-<dialog><form method="dialog"><button>关闭</button></form><h2 id="filename"></h2><pre id="text"></pre></dialog>
+<div class="meter"><small>Course progress</small><b id="count"></b><progress></progress><a class="btn" href="#submit">Open workspace →</a></div></div>
+<div class="grid"><div id="lesson"></div><aside><article><h2>Lab materials</h2><div id="files"></div></article><div id="checks"></div></aside></div>
+<dialog><form method="dialog"><button>Close</button></form><h2 id="filename"></h2><pre id="text"></pre></dialog>
 </section>
 <section id="submit" hidden>
-<small>SUBMIT</small><h1>学习工作区</h1>
+<small>SUBMIT</small><h1>Workspace</h1>
 <h2 id="task"></h2><pre id="rework" hidden></pre>
 <div class="panel" id="work" hidden>
-<button id="prepare">准备或载入工作区</button>
-<p>只初始化缺少的交付文件。可在此编辑，也可用本地编辑器修改后重新载入。</p>
+<button id="prepare">Prepare or load workspace</button>
+<p>Only missing files are created. Edit here or reload after making changes in a local editor.</p>
 <div id="editor" hidden>
 <p id="directory"></p><pre id="command"></pre>
-<p>请在工作区自行运行已核实的测试，将真实输出保存到清单中的日志文件。系统不会执行作业。</p>
-<label>交付清单<select id="names"></select></label>
-<textarea id="source" rows="13" spellcheck="false" aria-label="编辑交付文件"></textarea>
-<button id="write">保存文件</button> <span id="saved" role="status"></span>
+<p>Check your tests and run them in the workspace. Save the actual output in the listed log file. The system does not run your code.</p>
+<label>Deliverables<select id="names"></select></label>
+<textarea id="source" rows="13" spellcheck="false" aria-label="Edit deliverable"></textarea>
+<button id="write">Save file</button> <span id="saved" role="status"></span>
 </div></div>
 <div id="assessment" class="panel" hidden>
-<h2>评审已提交的快照</h2><div id="reviewBody" hidden>
+<h2>Review submitted snapshot</h2><div id="reviewBody" hidden>
 <p id="scope"></p>
 <div id="methods">
-<p>点击 AI 评审会将本次交付文件全文、学习记录和日课要求发送到已配置的 AI 服务。请先确认没有密钥或隐私信息。</p>
-<button id="ask">发送并请求 AI 评审</button>
-<details><summary>用 Codex 手动评审</summary>
-<button id="export">生成评审请求</button>
-<textarea id="prompt" readonly rows="5" aria-label="评审请求" hidden></textarea>
-<label>复制请求给 Codex，将返回的 JSON 粘贴到这里<textarea id="result" rows="4"></textarea></label>
-<button id="import">导入评审</button></details></div>
+<p>AI review sends the full contents of your submitted files, study notes and lesson requirements to the configured AI service. Check for secrets and private information first.</p>
+<button id="ask">Send for AI review</button>
+<details><summary>Manual review with Codex</summary>
+<button id="export">Generate review request</button>
+<textarea id="prompt" readonly rows="5" aria-label="Review request" hidden></textarea>
+<label>Copy the request to Codex and paste the returned JSON here<textarea id="result" rows="4"></textarea></label>
+<button id="import">Import review</button></details></div>
 <pre id="feedback"></pre></div></div>
 <form id="record" class="panel" hidden><p id="pending"></p>
-<label id="manual"><input type="checkbox" name="manual"> 使用已有的外部证据路径</label>
+<label id="manual"><input type="checkbox" name="manual"> Use an existing external evidence path</label>
 <label id="pathLabel"><span></span><input name="path" autocomplete="off"><small></small></label>
-<label>学习记录<textarea required name="note" rows="5" placeholder="记录本次学习成果或需要返工的内容"></textarea></label>
-<label id="auth"><input type="checkbox" name="authorized"> 我已核实成果，授权确认通过</label>
+<label>Study notes<textarea required name="note" rows="5" placeholder="Describe what you learned or what needs revision"></textarea></label>
+<label id="auth"><input type="checkbox" name="authorized"> I verified the work and authorize marking this task as passed</label>
 <div id="actions"></div></form>
 </section>
 <section id="generate" hidden>
-<small>GENERATE</small><h1>AI 备课工作台</h1>
-<form id="create" class="panel"><label>新课主题<input name="topic" required maxlength="500" placeholder="输入希望学习的主题和目标"></label>
-<p>主题、示例课和参考资料标题会发送到已配置的 AI 服务。</p><button>生成课程草稿</button></form>
-<article id="preview" hidden><small>✓ 格式校验通过 · 待审核</small><div id="draft"></div>
-<label><input id="confirm" type="checkbox"> 我已审核以上内容，确认保存为草稿</label>
-<button id="save" disabled>确认保存草稿</button></article>
+<small>GENERATE</small><h1>AI Lesson Builder</h1>
+<form id="create" class="panel"><label>Lesson topic<input name="topic" required maxlength="500" placeholder="Enter your topic and learning goals"></label>
+<p>The configured AI service will receive your topic, a sample lesson and the reference titles.</p><button>Generate draft</button></form>
+<article id="preview" hidden><small>✓ Format validated · Awaiting review</small><div id="draft"></div>
+<label><input id="confirm" type="checkbox"> I reviewed the content and want to save it as a draft</label>
+<button id="save" disabled>Save draft</button></article>
 </section>
 </main></body></html>

@@ -124,7 +124,7 @@ class FeatureTests(unittest.TestCase):
 
     def transition(self, to, status=200, **fields):
         state = self.request('/api/state')
-        payload = dict(task_id=state['task_id'], head=state['head'], note='测试记录', to=to)
+        payload = dict(task_id=state['task_id'], head=state['head'], note='Test note', to=to)
         before = self.files()
         self.request('/api/submit', payload | fields, status)
         if status != 200:
@@ -181,7 +181,7 @@ class FeatureTests(unittest.TestCase):
     def test_preview_confirm_save_once(self):
         before = self.files()
         folder = self.root/'curriculum/drafts'
-        preview = self.request('/api/generate', dict(topic='测试主题'))
+        preview = self.request('/api/generate', dict(topic='Test topic'))
         target = folder/(preview['id']+'.json')
         payload = dict(id=preview['id'], confirmed=True)
         for bad in (dict(confirmed=False), dict(confirmed=1), dict(id='../x'), dict(draft={})):
@@ -197,7 +197,7 @@ class FeatureTests(unittest.TestCase):
 
     def test_invalid_generation(self):
         self.server.generator.provider = lambda *_: {'unexpected': True}
-        self.request('/api/generate', {'topic':'测试'}, 400)
+        self.request('/api/generate', {'topic':'Test'}, 400)
         self.assertFalse(self.server.generator.pending)
 
     def workspace(self):
@@ -211,12 +211,12 @@ class FeatureTests(unittest.TestCase):
         directory = Path(work['directory'])
         self.assertEqual(directory, self.root.parent/'workspace'/key['task_id'])
         name, item = next(iter(work['files'].items()))
-        payload = dict(key, name=name, text='阅读笔记', version=item['version'])
+        payload = dict(key, name=name, text='Reading notes', version=item['version'])
         self.request('/api/workspace/save', dict(payload, name='../outside'), 400)
         self.request('/api/workspace/save', payload)
-        self.request('/api/workspace/save', dict(payload, text='过期内容'), 400)
-        self.assertEqual(self.request('/api/workspace', key)['files'][name]['text'], '阅读笔记')
-        self.request('/api/collect', dict(key, note='缺少作业'), 400)
+        self.request('/api/workspace/save', dict(payload, text='Stale content'), 400)
+        self.assertEqual(self.request('/api/workspace', key)['files'][name]['text'], 'Reading notes')
+        self.request('/api/collect', dict(key, note='Missing work'), 400)
         (directory/name).unlink()
         (directory/name).symlink_to(self.server.state.log_path)
         self.request('/api/workspace', key, 400)
@@ -226,14 +226,14 @@ class FeatureTests(unittest.TestCase):
         key, work = self.workspace()
         directory = Path(work['directory'])
         for name in work['files']:
-            (directory/name).write_text('{"test":true}' if name.endswith('.json') else '测试证据')
-        (directory/'private.txt').write_text('不应被收集')
-        self.request('/api/collect', dict(key, note='学习总结'))
-        self.request('/api/collect', dict(key, note='重复'), 400)
+            (directory/name).write_text('{"test":true}' if name.endswith('.json') else 'Test evidence ✓')
+        (directory/'private.txt').write_text('Exclude this file')
+        self.request('/api/collect', dict(key, note='Study summary'))
+        self.request('/api/collect', dict(key, note='Duplicate'), 400)
         state = self.request('/api/state')
         self.assertEqual(state['status'], 'READY_FOR_REVIEW')
         for name in work['files']:
-            (directory/name).write_text('提交后修改')
+            (directory/name).write_text('Edited after submission')
         return dict(task_id=key['task_id'], head=state['head'])
 
     def test_ai_review_and_authorization(self):
@@ -241,10 +241,10 @@ class FeatureTests(unittest.TestCase):
         before = self.files()
         def reviewer(instruction, payload):
             self.assertNotIn('private.txt', payload['files'])
-            self.assertIn('测试证据', payload['files'].values())
-            self.assertNotIn('提交后修改', payload['files'].values())
+            self.assertIn('Test evidence ✓', payload['files'].values())
+            self.assertNotIn('Edited after submission', payload['files'].values())
             return json.dumps(dict(manifest_sha256=payload['manifest_sha256'], verdict='pass',
-                                   acceptance_checks_passed=True, high_risk_defects=[], feedback='符合要求'))
+                                   acceptance_checks_passed=True, high_risk_defects=[], feedback='Meets the requirements'))
         self.server.workspace.reviewer = reviewer
         result = self.request('/api/review', dict(key, mode='ai'))
         self.assertEqual(self.files(), before)
@@ -260,8 +260,8 @@ class FeatureTests(unittest.TestCase):
         self.request('/api/review', dict(key, mode='ai'), 400)
         prompt = self.request('/api/review', dict(key, mode='export'))['prompt']
         checksum = json.loads(prompt.splitlines()[-1])['manifest_sha256']
-        result = dict(manifest_sha256=checksum, verdict='rework', high_risk_defects=['缺少验证'],
-                      acceptance_checks_passed=False, feedback='请补充验证')
+        result = dict(manifest_sha256=checksum, verdict='rework', high_risk_defects=['Missing verification'],
+                      acceptance_checks_passed=False, feedback='Please add verification')
         for edit in (dict(verdict='pass'), dict(manifest_sha256='0'*64), dict(feedback='')):
             self.request('/api/review', dict(key, mode='import', result=result | edit), 400)
         review = self.request('/api/review', dict(key, mode='import', result=json.dumps(result)))
@@ -281,6 +281,6 @@ class FeatureTests(unittest.TestCase):
         self.assertFalse(work['files'][name]['ready'])
         source = (self.root/name).read_text()
         self.assertEqual((base/name).read_text(), source)
-        (base/name).write_text('学习成果')
+        (base/name).write_text('Learning outcome')
         self.assertTrue(self.request('/api/workspace', key)['files'][name]['ready'])
         self.assertEqual((self.root/name).read_text(), source)
