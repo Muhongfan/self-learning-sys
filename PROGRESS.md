@@ -4,6 +4,17 @@ Current phase **4.2** · Updated **2026-12-15** · [Collaboration process](PROCE
 
 This summary draws on existing delivery records. The 4.2 design has been accepted. Each implementation has its own acceptance record.
 
+## Current task
+
+No active implementation. F-017 is awaiting acceptance.
+
+## Parking lot
+
+Use the [parking lot workflow](PROCESS.md#parking-lot) to track side issues here.
+
+| ID | Raised during | Issue and impact | Discussion, options and open questions | Status and next decision |
+| --- | --- | --- | --- | --- |
+
 ## Current phase
 
 | ID | Feature | Status | Verified | Next steps and acceptance criteria |
@@ -22,7 +33,7 @@ Follow-up comparisons found intermittent `BrokenPipeError` in `test_isolation` a
 
 ## Agreed roadmap and backlog
 
-The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and order below are implementation recommendations. Unscheduled work has yet to start. The three pending 4.2 manual checks retain their IDs. The next available ID is F-017.
+The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and order below are implementation recommendations. Unscheduled work has yet to start. The three pending 4.2 manual checks retain their IDs. The next available ID is F-018.
 
 | ID | Phase and user goal | Priority | Status | Acceptance criteria | Next steps |
 | --- | --- | --- | --- | --- | --- |
@@ -39,6 +50,7 @@ The direction for 4.3–4.6 was confirmed on 2026-12-14. IDs, breakdown and orde
 | F-014 | 4.6 Calendar and submission history | P2 | Unscheduled | Show activity, submissions and revisions by local date. Statistics trace to events without writes | Build read-only queries from events and snapshots and verify date boundaries |
 | F-015 | 4.6 Skills matrix and weekly reports | P2 | Unscheduled | Trace trends, weaknesses, rework causes and phase reports to acceptance records. Mark missing data as unknown | Aggregate criteria and scores from F-008 and F-013 |
 | F-016 | English translation | | Awaiting acceptance | Use English throughout tracked documents, UI, prompts, messages and tests while preserving learner data and course materials | All 23 tests and sample schema validation passed in a temporary copy. JavaScript syntax passed. Static assets total 19,158 bytes. Check Today, Workspace and AI Lesson Builder in a browser and verify English output with a configured model |
+| F-017 | Keep side discussions separate from active work | | Awaiting acceptance | Discuss, park and retrieve an issue without changing the active task. Never fix side issues in the discovery turn. End every development reply with the required TODO section and either an empty marker or a deferral question. Require explicit scope changes or task selection | Checked links, heading, empty marker and scope rules. Try a side suggestion and a blocking issue, then recall the parked item by ID and resume across sessions |
 
 ## Selective migration
 
