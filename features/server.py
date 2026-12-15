@@ -38,7 +38,7 @@ class Handler(BaseHTTPRequestHandler):
     def handle_request(self):
         host = f'127.0.0.1:{self.server.server_port}'
         if self.headers.get('Host') != host or self.headers.get('Origin', 'http://'+host) != 'http://'+host:
-            return self.send(403, {'error':'仅允许本机同源请求'})
+            return self.send(403, {'error':'Only local same-origin requests are allowed'})
         try:
             url = urlsplit(self.path)
             if self.command == 'GET':
@@ -49,30 +49,30 @@ class Handler(BaseHTTPRequestHandler):
                 fn = GET.get(url.path)
                 params = parse_qs(url.query, keep_blank_values=True, max_num_fields=8)
                 if any(len(values) != 1 for values in params.values()):
-                    return self.send(400, {'error':'查询字段重复'})
+                    return self.send(400, {'error':'Duplicate query parameter'})
                 args = {k:v[0] for k,v in params.items()}
             else:
                 fn = POST.get(url.path)
                 if not fn:
-                    return self.send(404, {'error':'未找到资源'})
+                    return self.send(404, {'error':'Resource not found'})
                 size = int(self.headers.get('Content-Length', 0))
                 limit = 1600000 if url.path == '/api/workspace/save' else 65536
                 if self.headers.get_content_type() != 'application/json' or not 0 < size <= limit:
-                    return self.send(400, {'error':'请使用符合大小限制的 JSON'})
+                    return self.send(400, {'error':'Send JSON within the size limit'})
                 args = decode(self.rfile.read(size), 'request')
                 if not isinstance(args, dict):
-                    return self.send(400, {'error':'需要 JSON 对象'})
+                    return self.send(400, {'error':'Expected a JSON object'})
             if not fn:
-                return self.send(404, {'error':'未找到资源'})
+                return self.send(404, {'error':'Resource not found'})
             self.send(200, fn(self.server, **args))
         except (UnicodeError, RecursionError):
-            self.send(400, {'error':'无效的文本或嵌套层级'})
+            self.send(400, {'error':'Invalid text or nesting depth'})
         except (ValueError, RuntimeError) as exc:
             self.send(400, {'error':str(exc)})
         except (TypeError, KeyError):
-            self.send(400, {'error':'请检查请求字段'})
+            self.send(400, {'error':'Check the request fields'})
         except OSError:
-            self.send(500, {'error':'读写失败，请刷新并核对记录'})
+            self.send(500, {'error':'Could not read or write data. Refresh and check your records'})
 
     do_GET = do_POST = handle_request
 

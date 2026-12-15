@@ -78,5 +78,5 @@ class CurriculumLoader:
                 'materials': materials}
 
     def material(self, task_id, name):
-        require(name in self.day(task_id)['materials'], 'material', '不属于当前任务')
+        require(name in self.day(task_id)['materials'], 'material', 'This material does not belong to the current task')
         return {'name': name, 'text': self.resolve('labs/'+name).read_text(encoding='utf-8')}

@@ -18,4 +18,4 @@ export function element(tag, text){
   node.textContent = text
   return node
 }
-export const labels = {IN_PROGRESS:'学习中', READY_FOR_REVIEW:'待评审', NOT_STARTED:'待开始', REWORK_REQUIRED:'需返工', PASSED:'已通过'}
+export const labels = {IN_PROGRESS:'In progress', READY_FOR_REVIEW:'Awaiting review', NOT_STARTED:'Not started', REWORK_REQUIRED:'Rework required', PASSED:'Passed'}

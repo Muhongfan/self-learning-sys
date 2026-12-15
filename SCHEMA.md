@@ -1,20 +1,20 @@
-# 静态学习数据格式合同
+# Static learning data contract
 
-本合同覆盖当前 V3 提案、配套日课和既有学习事件。下列约束供审核，未启用 V3。样本数量仅供核对，不作为上限。
+This contract covers the current V3 proposal, its daily lessons and existing learning events. The constraints are under review. V3 remains inactive. Sample counts are for verification only and impose no limits.
 
-## 统一约定
+## Common conventions
 
-- UTF-8。JSON 文件各含一个对象。JSONL 每行一个完整对象，无空行。拒绝重复键、未知字段、隐式类型转换和非有限数。
-- 下文对象列出的字段全部必填，字段名后 `?` 表示可省略。仅显式标明的字段可为 null。带引号的值是固定字面量。映射只有键名动态，值必须符合对应类型。
-- `S` 为非空字符串，`B` 为布尔值，`I` 为非负整数，`P` 为正整数，`N` 为非负数，`D` 为有效日期 YYYY-MM-DD，`H` 为 64 位小写十六进制摘要，`URL` 为绝对 HTTPS 地址。`T[]` 是同类型数组，可为空，`T[+]` 至少一项。`Range` 是恰含两个 N 的闭区间，最小值不得超过最大值。
-- `Path` 为非空相对路径，禁止绝对路径、上跳和越界解析。旧前缀 `docs/learning-plan-v3/`、`accelerator/` 分别映射至 `data/curriculum/learning-plan-v3/`、`data/curriculum/accelerator/`；`evidence/`、`evidence-v3/` 相对 `data/user_records/`。外部学习仓库路径和历史报告路径仅作元数据。解析时映射，禁止重写历史事件。
-- 不支持的版本或违规数据应报出文件、字段路径及原因，事件另报行号。禁止猜测字段、跳过坏行或静默升级。
+- Use UTF-8. Each JSON file contains one object. JSONL has one complete object per line without blank lines. Reject duplicate keys, unknown fields, implicit type conversions and nonfinite numbers.
+- Every listed field is required unless its name ends in `?`. Only explicitly nullable fields accept null. Quoted values are fixed literals. Only map keys are dynamic. Values must match the declared type.
+- `S` denotes a nonempty string, `B` a boolean, `I` a nonnegative integer, `P` a positive integer, `N` a nonnegative number, `D` a valid YYYY-MM-DD date, `H` a 64-character lowercase hexadecimal digest and `URL` an absolute HTTPS URL. `T[]` is a homogeneous array that may be empty. `T[+]` requires at least one item. A `Range` is a closed interval of exactly two N values with minimum no greater than maximum.
+- `Path` is a nonempty relative path. Reject absolute paths, parent traversal and resolution outside the allowed root. Map legacy prefixes `docs/learning-plan-v3/` and `accelerator/` to `data/curriculum/learning-plan-v3/` and `data/curriculum/accelerator/` respectively. Resolve `evidence/` and `evidence-v3/` relative to `data/user_records/`. External learning repository paths and historical report paths are metadata only. Apply mappings during resolution. Never rewrite historical events.
+- For unsupported versions or invalid data, report the file, field path and reason. Include line numbers for events. Never guess fields, skip malformed lines or silently upgrade data.
 
-## 1. 课程提案
+## 1. Curriculum proposal
 
 `data/curriculum/accelerator/proposals/curriculum-v3.0.json`
 
-以下为字段签名，逗号分隔字段，同一类型名在全文含义一致。
+Field signatures use commas between fields. Type names have consistent meanings throughout.
 
 ```text
 Proposal {
@@ -53,9 +53,9 @@ Module = Unit + {
 Activity = Unit + {estimated_total_hours: Range, output: S}
 ```
 
-`+` 表示同一对象合并字段。阶段名唯一，phase 必须属于 phases。模块和活动共享唯一 ID 空间。依赖必须存在，不得重复、自引用或形成环。当前提案版本为 `3.0-draft.2`，运行版本为 `2.0`。提案不得覆盖运行状态。
+`+` combines fields in one object. Phase names must be unique and phase must belong to phases. Modules and activities share a unique ID namespace. Dependencies must exist without duplicates, self-references or cycles. The proposal version is `3.0-draft.2`. The runtime version is `2.0`. The proposal must never overwrite runtime state.
 
-## 2. 日课
+## 2. Daily lessons
 
 `data/curriculum/learning-plan-v3/daily-work.json`
 
@@ -91,13 +91,13 @@ Block = {type: "paragraph"|"commands", text: S}
       | {type: "table", headers: S[+], rows: S[+][+]}
 ```
 
-- revision 必须等于提案 teaching_revision。units 键集合必须等于模块与活动 ID 的并集。数组顺序即单元内课次顺序。当前有 34 个模块、8 个活动、163 条日课和 120 个来源。
-- SourceID 匹配 `^SRC-[0-9a-f]{12}$`。所有 source_id 和 source_ids 元素须在 sources 中存在。现有 references 均为空数组，本版保留为空，具体来源通过 mentor 引用。仅两条日课带 sections。表格每行列数须与表头相同。
-- commands 仅供展示，expected 是预期结果，均不能作为已执行或已通过的证据。
+- revision must equal the proposal’s teaching_revision. The units keys must equal the union of module and activity IDs. Array order determines lesson order within a unit. The current sample contains 34 modules, 8 activities, 163 daily lessons and 120 sources.
+- SourceID must match `^SRC-[0-9a-f]{12}$`. Each source_id and every entry in source_ids must exist in sources. Keep references empty in this version, as in all current records. Cite specific sources through mentor. Only two lessons include sections. Each table row must have as many columns as the header.
+- commands are for display only. expected describes anticipated results. Neither provides evidence of execution or success.
 
-## 3. 学习事件
+## 3. Learning events
 
-`data/user_records/state/events.jsonl` 是只追加的事实源。以下覆盖当前日志已出现的工作流，新增状态或角色需先扩展合同。
+`data/user_records/state/events.jsonl` is the append-only source of truth. The following covers workflows already in the log. Extend the contract before introducing states or roles.
 
 ```text
 Event {
@@ -110,19 +110,19 @@ State = "NOT_STARTED" | "IN_PROGRESS" | "READY_FOR_REVIEW"
       | "REWORK_REQUIRED" | "PASSED"
 ```
 
-at 必须为带时区的 RFC 3339 时间戳。task_id 为现有任务标识，匹配 `^ENG-W[0-9]{2}-D[0-9]{2}$`。hours 为本次记录的小时数，允许 0。旧首条启动事件缺少 workflow_version，按原样读取，新事件必须写 2。不得把 V3 单元 ID 直接当作旧任务 ID。
+at must be an RFC 3339 timestamp with a time zone. task_id identifies an existing task and matches `^ENG-W[0-9]{2}-D[0-9]{2}$`. hours records the hours for this event and may be zero. Read the first legacy start event without adding its missing workflow_version. New events must specify 2. Never use V3 unit IDs directly as legacy task IDs.
 
-| from | to | 除公共字段外的必填字段 |
+| from | to | Required fields beyond common fields |
 | --- | --- | --- |
-| NOT_STARTED 或 REWORK_REQUIRED | IN_PROGRESS | 无 |
-| IN_PROGRESS | READY_FOR_REVIEW | submission、submission_hash |
-| READY_FOR_REVIEW | REWORK_REQUIRED | submission、submission_hash、review、review_hash、withdrawal=false |
-| READY_FOR_REVIEW | PASSED | submission、submission_hash、review、review_hash、learner_authorized=true |
+| NOT_STARTED or REWORK_REQUIRED | IN_PROGRESS | None |
+| IN_PROGRESS | READY_FOR_REVIEW | submission, submission_hash |
+| READY_FOR_REVIEW | REWORK_REQUIRED | submission, submission_hash, review, review_hash, withdrawal=false |
+| READY_FOR_REVIEW | PASSED | submission, submission_hash, review, review_hash, learner_authorized=true |
 
-表中未列的条件字段不得出现。提交和评审路径分别指向同一任务下的 `evidence/<task_id>/submissions/<id>/manifest.json` 和 `evidence/<task_id>/reviews/<id>/review.json`。评审事件必须沿用对应送审事件的提交路径及摘要。
+Omit all conditional fields absent from the applicable row. For the same task, submission and review paths point respectively to `evidence/<task_id>/submissions/<id>/manifest.json` and `evidence/<task_id>/reviews/<id>/review.json`. Review events must reuse the submission path and digest from the corresponding submission event.
 
-### 重放与完整性
+### Replay and integrity
 
-1. 按文件行序全局编号，seq 从 1 连续递增。首条 previous 为 null，后续必须等于上一条的 hash，跨任务也不断链。
-2. 仅移除当前事件的 hash 字段，保留 previous 及实际存在的字段。按 Python `json.dumps(event_without_hash, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False)` 序列化，取 UTF-8 字节，不附换行，计算 SHA-256 小写十六进制。不得先补默认字段或改路径。
-3. 按 task_id 独立维护状态，初始为 NOT_STARTED。每条 from 必须与该任务上次状态一致，按表验证后应用 to。全部成功才可原子替换同目录的 current.json。任何失败都保留原日志与原快照。
+1. Number events globally in file order. Start seq at 1 and increment without gaps. The first previous is null. Each subsequent previous equals the preceding hash, even across tasks.
+2. Remove only the current event’s hash. Preserve previous and all other fields actually present. Serialize with Python `json.dumps(event_without_hash, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False)`. Compute the lowercase hexadecimal SHA-256 of the UTF-8 bytes without a trailing newline. Never insert defaults or change paths before hashing.
+3. Maintain state independently per task_id starting at NOT_STARTED. Each from must match that task’s last state. Validate against the table before applying to. Atomically replace current.json in the same directory only after full success. On any failure preserve the original log and snapshot.

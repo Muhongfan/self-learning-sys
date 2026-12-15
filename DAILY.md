@@ -1,21 +1,21 @@
-# 每日学习
+# Daily learning
 
-双击 `start.command`，保持终端窗口打开。使用这次启动打印的地址进入今日学习。默认端口为 8765，已被占用时自动选择其他空闲端口。停止服务请在对应窗口按 Control+C。
+Double-click `start.command` and keep the terminal open. Use the URL printed at startup to open Today. The service defaults to port 8765 and selects a free port if needed. Press Control+C in that terminal to stop it.
 
-## 从日课到评审
+## From lesson to review
 
-1. 在「今日学习」核对日课和验收标准，点「进入工作区」。未开始或返工时先填写学习记录并点击「开始学习」。
-2. 点击「准备或载入工作区」。系统按日课交付清单创建 `workspace/<任务编号>/`，仅补齐缺失文件。实验模板会复制到工作区，其他文件初始为空。只有登记信息、缺少交付清单的任务需先补齐日课或使用外部证据。
-3. 从交付清单选择文件，编辑后点「保存文件」。也可使用本地编辑器。外部修改后重新载入，避免覆盖。每个文件支持最多 256 KB 的 UTF-8 文本。
-4. 在工作区核实并运行自己编写的测试，按交付要求记录实际环境和输出。系统不运行作业，也不会替你填写测试通过。勾号仅表示已有非空内容且与原始模板不同。
-5. 填写学习记录，点击「收集证据并提交审核」。系统按磁盘上保存的版本收集清单内文件、日课要求和学习记录。快照包含每个文件的 SHA-256。提交后的编辑不会改变本次评审内容。
-6. 确认作业和日志没有密钥或敏感信息后，选择下方一种评审方式。评审结果自动关联本次快照。
-7. 核对意见并填写学习记录。需返工时点「记录返工」，重新开始后可继续修改原工作区。通过时需本人勾选授权再点击「确认通过」。回到今日学习查看下一项任务。
+1. Check the lesson and acceptance criteria in **Today**. Select **Open workspace**. For a new task or a revision, enter your study notes and select **Start learning**.
+2. Select **Prepare or load workspace**. The system creates only missing deliverables under `workspace/<task_id>/`. It copies lab templates and creates other files empty. If a registered task lacks a list of deliverables, complete the lesson details first or use external evidence.
+3. Choose a file under **Deliverables**, edit it and select **Save file**. If you use a local editor, reload after external changes to avoid overwriting them. Each file supports up to 256 KB of UTF-8 text.
+4. Check and run your own tests in the workspace. Record the actual environment and output as required. The system neither executes assignments nor records a successful test for you. A check mark indicates only that a file has content and differs from its original template.
+5. Enter your study notes and select **Collect evidence and submit for review**. The system captures the listed files as saved on disk, lesson requirements and study notes. The snapshot includes each file’s SHA-256 digest. Later edits leave the submitted snapshot unchanged.
+6. Check your work and logs for secrets and sensitive information. Choose a review method below. The system links the result to this snapshot.
+7. Read the feedback and enter your study notes. If changes are needed, select **Record rework** and restart the task to continue in the same workspace. To pass, personally check the authorization box and select **Confirm pass**. Return to **Today** for the next task.
 
-## 评审方式
+## Review methods
 
-- 已配置 AI 时，点击「发送并请求 AI 评审」。服务使用启动进程的环境变量 `LEARNING_AI_URL`（完整的 Chat Completions 接口地址）、`LEARNING_AI_MODEL`，以及供应商要求的 `LEARNING_AI_KEY`。远程地址须使用 HTTPS。若只在某个终端会话中配置了变量，请在那个会话中运行 `./start.command`。不要将密钥写进作业、日志或启动脚本。
-- 没有配置 API 时，展开「用 Codex 手动评审」，生成并复制完整请求给 Codex。只粘贴返回的 JSON 对象并导入，保留原始摘要。该方式校验提交匹配关系和结果格式，无法认证评审者身份。
-- 已由外部工具准备清单或评审文件时，可勾选「使用已有的外部证据路径」。旧版提交如不含工作区快照，需要使用此方式。
+- **Send for AI review** uses the startup process environment. Set `LEARNING_AI_URL` to the full Chat Completions endpoint, `LEARNING_AI_MODEL` to the model name and `LEARNING_AI_KEY` if required by the provider. Remote endpoints require HTTPS. If you set variables in a single terminal session, run `./start.command` there. Keep keys out of assignments, logs and startup scripts.
+- Without an API, expand **Manual review with Codex**. Generate and copy the complete request to Codex. Paste and import only the returned JSON object, preserving the original digest. This checks the submission match and result format. It cannot authenticate the reviewer.
+- Select **Use an existing external evidence path** if an external tool prepared a manifest or review file. Older submissions without workspace snapshots require this option.
 
-AI 请求失败后可以重试或手动导入，无需重复提交。评审不会自动把任务标记为通过。
+If an AI request fails, retry or import a review manually without resubmitting. A review never automatically passes a task.

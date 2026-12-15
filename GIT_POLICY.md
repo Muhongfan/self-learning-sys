@@ -1,52 +1,52 @@
-# learning-sys Git 安全规范
+# learning-sys Git safety policy
 
-日常工作流见 [AGENTS.md](AGENTS.md#git-workflow)。以下规则适用于所有分支和私有仓库。首次建仓按第 4 节处理，操作授权按第 7 节判断。
+See [AGENTS.md](AGENTS.md#git-workflow) for daily work. These rules cover every branch, including private repositories. Section 4 covers initial setup. Section 7 governs authorization.
 
-## 1. 开工检查与分支
+## 1. Preflight and branches
 
-- 读完项目文档后运行 `git status` 和 `git branch --show-current`。只读讨论、评估和查进度时不切分支、不写仓库。
-- 区分本任务改动和用户已有改动。无关改动保持原样。若切换可能覆盖改动、暂存区混入其他任务或归属无法判断，暂停受影响的操作，请用户决定如何保留或隔离。禁止自行 stash、提交或丢弃。
-- 已有基线时，复用同一任务尚未合并的短期分支。新任务从核实过的 `main` 建分支。先检查本地分支和上游，配置远端时核对目标并获取最新引用。仅在可安全快进时更新本地基线。分叉或远端无法核实时说明情况，不自动 pull --rebase、重写历史或猜测起点。
-- `main`、`master`、`develop`、`production` 均受保护。禁止直接提交、直接推送或本地合入这些分支。日常仅通过获授权的 PR 合入 `main`。首次基线例外仅限第 4 节。
+- After reading the project documents, run `git status` and `git branch --show-current`. Keep discussions, assessments and progress checks read-only. Do not switch branches or write to the repository.
+- Distinguish task changes from existing user work. Leave unrelated edits untouched. If switching could overwrite edits, the index contains another task or ownership is unclear, pause affected operations and ask how to preserve or isolate the changes. Never stash, commit or discard them on your own.
+- Once a baseline exists, reuse the unmerged short-lived branch for the same task. Start new tasks from verified `main`. Check local branches and upstreams first. If a remote exists, verify its target and fetch current refs. Update the local baseline only by safe fast-forward. Report divergence or an unverifiable remote. Never automatically run `pull --rebase`, rewrite history or guess the starting point.
+- Protect `main`, `master`, `develop` and `production`. No direct commits, direct pushes or local merges into these branches. Integrate routine work into `main` only through authorized PRs. Section 4 defines the sole initial baseline exception.
 
-## 2. 暂存与提交
+## 2. Staging and commits
 
-1. 获得提交授权后，检查工作区差异、未跟踪文件内容和已有暂存内容。按第 5、6 节检查隐私与质量。
-2. 使用 `git add -- <明确路径>`，不使用全量暂存、强制添加或 `git commit -a`。同一文件混有无关修改时仅暂存可明确分离的本任务差异。
-3. 提交前运行 `git status`、`git diff --cached --name-status`、`git diff --cached --check` 和 `git diff --cached`，核对整个暂存区。发现非预期文件、密钥或未审查的二进制内容时停止提交，不在报告中回显敏感值。
-4. 使用非交互命令 `git commit -m "fix(api): handle rejected requests"`。格式为 `<type>(<scope>): <祈使句摘要>`，类型限 feat、fix、docs、refactor、test、chore。不启动交互编辑器，不绕过钩子。
-5. 提交后核对提交号和工作区，停留在任务分支。同一任务可多次提交。
+1. Once authorized to commit, inspect working tree changes, untracked file contents and existing staged changes. Apply the privacy and quality checks in sections 5 and 6.
+2. Use `git add -- <explicit-path>`. Never stage everything, force-add or use `git commit -a`. For files with unrelated changes, stage only clearly separable task changes.
+3. Before committing, run `git status`, `git diff --cached --name-status`, `git diff --cached --check` and `git diff --cached`. Review the entire index. Stop if it contains unexpected files, secrets or unreviewed binary content. Never echo sensitive values in reports.
+4. Commit noninteractively with a command such as `git commit -m "fix(api): handle rejected requests"`. Use `<type>(<scope>): <imperative summary>`. Allowed types are feat, fix, docs, refactor, test and chore. Never launch an interactive editor or bypass hooks.
+5. Verify the commit ID and working tree afterward. Stay on the task branch. Multiple commits per task are allowed.
 
-## 3. 推送与历史保护
+## 3. Pushing and protecting history
 
-- 推送前核对远端归属、目标分支、待推送的全部提交及差异，检查历史中是否曾包含敏感内容。新任务分支首次推送使用 `git push -u origin <branch-name>`，后续核对上游后再推送。仅推送指定引用。
-- 强制推送（含 force-with-lease）、重写已发布历史、硬重置、清理未跟踪文件、覆盖本地修改和删除分支都需要用户在当前轮明确授权具体操作与范围。普通推送授权不包含这些操作。禁止覆盖远端已有历史或清理真实学习档案。
-- 推送后核对远端提交号，报告仓库、分支、提交和检查结果。无法验证时明确说明。
+- Before pushing, verify remote ownership, target branch, all outgoing commits and diffs. Check history for sensitive content. First push a task branch with `git push -u origin <branch-name>`. Verify its upstream before subsequent pushes. Push only the specified ref.
+- Force pushes (including force-with-lease), rewriting published history, hard resets, cleaning untracked files, overwriting local changes and deleting branches require explicit authorization for the specific operation and scope in the current turn. Ordinary push approval excludes these actions. Never overwrite existing remote history or clean real learner records.
+- After pushing, verify the remote commit ID and report the repository, branch, commit and check results. Disclose any verification gaps.
 
-## 4. 首次建仓
+## 4. Initial setup
 
-- 先确认仓库根目录、HEAD 是否已有提交、远端配置和目标仓库是否已有历史。未初始化时需获授权才能运行 git init。没有基线时不执行 pull，也不从不存在的提交建任务分支。可在当前工作区准备规则和候选文件。
-- 首次提交前先审查忽略规则、候选清单和干净副本。仅在用户明确授权建立首次本地基线后，允许在尚无提交的 `main` 上创建一次初始提交。
-- 新建 GitHub 仓库需单独授权，默认私有。确认所有者、仓库地址、可见性和远端为空后，仅在用户本轮明确授权首次发布 `main` 时允许一次 `git push -u origin main`。远端已有历史时停止首次发布，核对共同基线并通过任务分支和 PR 集成。
-- 本地基线建立后即按日常工作流开发。首次发布例外不适用于日常提交。
+- Check the repository root, whether HEAD has a commit, remote configuration and any existing target history. Obtain approval before `git init` in an uninitialized directory. Without a baseline, do not pull or branch from a nonexistent commit. You may prepare rules and candidate files in the current workspace.
+- Before the first commit, review ignore rules, candidate files and a clean copy. Only explicit authorization to create the first local baseline permits one initial commit on an unborn `main`.
+- Obtain separate authorization to create a GitHub repository. Default to private. Verify owner, repository URL, visibility and an empty remote. Only explicit authorization in the current turn for the first publication of `main` permits one `git push -u origin main`. If the remote has history, stop the initial publication, check the shared baseline and integrate through a task branch and PR.
+- Follow the daily workflow once the local baseline exists. The initial publication exception never covers routine commits.
 
-## 5. 项目数据与隐私
+## 5. Project data and privacy
 
-- 禁止跟踪 `data/user_records/`、`data/projects/`、`workspace/`、根目录 `migration-*`、真实作业、个人证据、评审、密钥、凭据、`.env*`、依赖目录、构建产物和临时调试脚本。复制、改名或移入文档后仍受此限制。
-- 教材和实验材料默认本地保留。审查来源、分发权限和个人信息后，按批准范围调整 [.gitignore](.gitignore)。新增数据目录先审查再纳入版本管理。
-- 用 `git check-ignore -v` 核对规则，用 `git ls-files` 审查已跟踪路径。忽略规则无法移除既有跟踪或历史。发现泄露风险时停止发布，报告受影响范围，另行处理。
-- 个人数据独立加密备份。代码回退须保留现有学习事件和作业，并核对读取兼容性。
+- Never track `data/user_records/`, `data/projects/`, `workspace/`, root-level `migration-*`, real assignments, personal evidence, reviews, secrets, credentials, `.env*`, dependency directories, build artifacts or temporary debugging scripts. These restrictions follow content copied, renamed or moved into documentation.
+- Keep teaching and lab materials local by default. Review sources, redistribution rights and personal information before adjusting [.gitignore](.gitignore) within the approved scope. Review new data directories before tracking.
+- Check rules with `git check-ignore -v` and tracked paths with `git ls-files`. Ignore rules cannot remove existing tracked content or history. If exposure is possible, stop publication, report the affected scope and handle it separately.
+- Back up personal data separately with encryption. Code rollbacks must preserve existing events and assignments. Verify read compatibility.
 
-## 6. 可复现性与质量检查
+## 6. Reproducibility and quality
 
-- 提交前运行项目已配置的 lint、类型检查和相关测试。纯文档变更检查链接、规则一致性和差异，忽略规则用正反例验证。
-- 首次基线及系统代码变更在临时副本运行 `python3 -B -m unittest discover -s tests -v` 和 `python3 -B -m engine.schema_validator`。首次发布还需从干净检出验证启动。使用独立模拟数据，禁止依赖真实个人档案才能通过。所有写入测试只用临时副本。
-- 保持 `features/ → engine/ → data/`，前端静态资源合计不超过 100 KB。分别报告已有失败、本次引入的失败和未验证项。必要检查失败或无法完成时暂停提交，修复本次问题后复测，无关问题按项目流程记录。
+- Run configured lint, type checks and relevant tests before committing. For documentation-only changes check links, rule consistency and diffs. Test both ignored and retained paths for ignore changes.
+- For the initial baseline and system code changes, run `python3 -B -m unittest discover -s tests -v` and `python3 -B -m engine.schema_validator` in a temporary copy. Also verify startup from a clean checkout before first publication. Use independent fixtures so validation works without real personal records. Run write tests only on temporary copies.
+- Preserve `features/ → engine/ → data/` and keep total frontend static assets within 100 KB. Report existing failures, new failures and unverified items separately. Pause commits if required checks fail or cannot run. Fix and retest issues introduced here. Record unrelated issues through the project process.
 
-## 7. AI 操作授权
+## 7. AI authorization
 
-- 讨论和评估只读。用户长期授权 AI 对明确要求的代码、项目文档和已准入内容修改，按 AGENTS.md 自动创建或复用任务分支，完成每次任务后自动本地提交。用户可针对本次修改取消提交。禁止后台监视保存、自动收录其他人的改动或直接提交到受保护分支。
-- 自动化入口为 `tools/task.py`。开始时要求干净工作区，结束时要求空暂存区，先在临时索引构建候选快照，再在临时目录运行测试，用 `python3 -B -m tests.sample_data` 生成独立样例供完整校验。测试与校验通过后复核实际提交树。无差异跳过，检查失败不提交。若已有改动与任务无关，保留并单独隔离处理。
-- 工具禁止自动纳入整个 `data/` 和 `workspace/`。项目文档可自动提交。教材、实验材料需先单独审查并调整准入规则。路径和常见凭据检查只覆盖本工具，仍须人工或 AI 审查内容。
-- 推送、创建 PR、合并 PR、创建或推送标签、发布版本、删除分支、创建远端仓库和修改可见性各自需要明确授权。一次指令可明确授权多项操作。推送和第 3 节的高风险操作必须在当前轮获得授权。
-- 本地提交完成后停止，任务完成、测试通过或用户验收均不自动触发推送、合并或发布。只对已验证的稳定版本按需创建 `v<major>.<minor>.<patch>` 标签。阶段号、功能编号和工作流均不自动生成标签。
+- Discussions and assessments are read-only. For explicitly requested changes to code, project documents or approved content, the AI has standing authorization to create or reuse task branches and commit locally on completion under AGENTS.md. The user may opt out of a commit for the current request. Never monitor saves in the background, automatically include others’ work or commit directly to protected branches.
+- Use `tools/task.py`. Start with a clean working tree and finish with an empty index before staging. Build the candidate snapshot in a temporary index and test in a temporary directory. Generate independent fixtures with `python3 -B -m tests.sample_data` for full validation. Check the actual commit tree against the validated tree. Skip empty commits. Never commit after a failed check. Preserve and isolate unrelated existing changes.
+- The tool excludes all of `data/` and `workspace/` from automatic commits. Project documents may be committed automatically. Review teaching and lab materials separately and adjust inclusion rules first. Path and common credential checks apply only to this tool. A human or AI must still review the content.
+- Pushing, opening a PR, merging a PR, creating or pushing tags, publishing a release, deleting a branch, creating a remote repository and changing visibility each require explicit authorization. One instruction may authorize several operations. Pushes and high-risk operations in section 3 require authorization in the current turn.
+- Stop after the local commit. Task completion, passing tests and user acceptance never automatically trigger a push, merge or release. Tag only verified stable versions on request using `v<major>.<minor>.<patch>`. Phases, feature IDs and workflows never generate tags automatically.

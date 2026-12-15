@@ -29,31 +29,31 @@ def branch():
 
 
 def preflight(name):
-    require(Path.cwd() == Path(git('rev-parse', '--show-toplevel')).resolve(), '请在项目根目录运行')
-    require(re.fullmatch(TYPES + r'/[a-z0-9]+(?:-[a-z0-9]+)*', name), '任务分支名称无效')
-    require(branch() and not os.getenv('GIT_INDEX_FILE'), '需要常规工作区和本地分支')
+    require(Path.cwd() == Path(git('rev-parse', '--show-toplevel')).resolve(), 'Run this command from the project root')
+    require(re.fullmatch(TYPES + r'/[a-z0-9]+(?:-[a-z0-9]+)*', name), 'Invalid task branch name')
+    require(branch() and not os.getenv('GIT_INDEX_FILE'), 'Use a standard working tree and a local branch')
     for marker in ('MERGE_HEAD', 'REBASE_HEAD', 'rebase-apply', 'rebase-merge',
                    'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'sequencer'):
-        require(not Path(git('rev-parse', '--git-path', marker)).exists(), '请先处理进行中的 Git 操作')
-    require(not git('diff', '--cached', '--name-only'), '已有暂存内容，保留原状')
+        require(not Path(git('rev-parse', '--git-path', marker)).exists(), 'Finish the current Git operation first')
+    require(not git('diff', '--cached', '--name-only'), 'Existing staged changes left untouched')
 
 
 def start(name):
     preflight(name)
-    require(not git('status', '--porcelain'), '有未处理改动，先核对归属')
+    require(not git('status', '--porcelain'), 'Check who owns the pending changes first')
     main = git('rev-parse', 'refs/heads/main')
     if git('remote'):
-        require('origin' in git('remote').splitlines(), '先核实远端')
+        require('origin' in git('remote').splitlines(), 'Verify the remote first')
         git('fetch', 'origin', 'refs/heads/main')
-        require(main == git('rev-parse', 'FETCH_HEAD'), '本地 main 与远端不同，请先核对并同步')
+        require(main == git('rev-parse', 'FETCH_HEAD'), 'Local and remote main differ. Check and synchronize them first')
     if git('branch', '--list', name):
         tip = git('rev-parse', 'refs/heads/' + name)
-        require(tip == main or git('rev-list', '-1', main + '..' + tip), '任务已合入，请另起分支')
+        require(tip == main or git('rev-list', '-1', main + '..' + tip), 'Task already merged. Start a new branch')
         git('switch', '--no-guess', name)
     else:
         if Path('tools/task.py').exists():
             require(git('ls-tree', '--name-only', main, '--', 'tools/task.py'),
-                    'main 尚未包含任务工具，需先通过 PR 集成 F-004')
+                    'main lacks the task tool. First merge the PR for F-004')
         git('switch', '--no-track', '-c', name, 'refs/heads/main')
     print(branch())
 
@@ -68,8 +68,8 @@ def inspect_file(name, content):
                 'node_modules', 'build', 'dist', '.venv', '__pycache__', 'credentials.json',
                 'id_rsa', 'id_ed25519', '.netrc', '.npmrc'} for p in parts)
             and not parts[-1].endswith(('.pem', '.key', '.p12', '.pfx', '.pyc', '.log', '.tmp')),
-            '禁止自动提交此路径')
-    require('\0' not in content and not SECRET.search(content), f'疑似凭据或二进制文件，停止提交 {name}')
+            'Cannot automatically commit this path')
+    require('\0' not in content and not SECRET.search(content), f'Possible credential or binary file. Refusing to commit {name}')
 
 
 def validate(folder):
@@ -82,17 +82,17 @@ def validate(folder):
 
 def finish(name, message, paths):
     preflight(name)
-    require(branch() == name, '当前分支与任务不符')
+    require(branch() == name, 'The current branch does not match the task')
     require(re.fullmatch(TYPES + r'\([a-z0-9_-]+\): \S[^\n]*', message)
-            and not SECRET.search(message), '请检查提交摘要')
+            and not SECRET.search(message), 'Check the commit summary')
     head = git('rev-parse', 'HEAD')
     for item in paths:
         inspect_file(item, '')
         path = Path(item)
         require(not path.is_dir() and not any(p.is_symlink() for p in (path, *path.parents)),
-                '只允许明确的普通文件路径')
+                'Specify individual regular files only')
         if path.exists():
-            require(path.is_file(), '禁止特殊文件')
+            require(path.is_file(), 'Special files are prohibited')
             inspect_file(item, path.read_text(encoding='utf-8'))
 
     # Build and test the exact candidate tree without touching the real index.
@@ -102,32 +102,32 @@ def finish(name, message, paths):
         git('add', '--', *paths, env=env)
         changed = git('diff', '--cached', '--name-only', '--no-renames', '-z', env=env)
         if not changed:
-            print('无变更，跳过提交')
+            print('No changes. Skipping commit')
             return
-        require(set(changed.rstrip('\0').split('\0')) <= set(paths), '存在额外变更')
+        require(set(changed.rstrip('\0').split('\0')) <= set(paths), 'Unexpected changes detected')
         tree = git('write-tree', env=env)
         folder = Path(tmp)/'checkout'
         folder.mkdir()
         git('checkout-index', '--all', '--prefix=' + str(folder) + '/', env=env)
         for item in git('ls-files', '-z', env=env).rstrip('\0').split('\0'):
             file = folder/item
-            require(not file.is_symlink() and file.is_file(), '不支持链接或子模块')
+            require(not file.is_symlink() and file.is_file(), 'Links and submodules are unsupported')
             inspect_file(item, file.read_text(encoding='utf-8'))
         git('diff', '--cached', '--check', env=env)
         validate(folder)
 
     preflight(name)
-    require(branch() == name and git('rev-parse', 'HEAD') == head, '验证期间分支或 HEAD 已改变')
+    require(branch() == name and git('rev-parse', 'HEAD') == head, 'Branch or HEAD changed during validation')
     git('add', '--', *paths)
-    require(git('write-tree') == tree, '验证期间文件已改变，请检查暂存区')
+    require(git('write-tree') == tree, 'Files changed during validation. Check the staging area')
     print(git('status'))
     print(git('diff', '--cached', '--name-status'))
     git('diff', '--cached', '--check')
     git('diff', '--cached')
     require(git('write-tree') == tree and branch() == name and git('rev-parse', 'HEAD') == head,
-            '提交前状态改变，已停止')
+            'Repository state changed before commit. Stopping')
     print(git('commit', '-m', message))
-    require(git('rev-parse', 'HEAD^{tree}') == tree, '提交树与验证结果不同，请检查钩子')
+    require(git('rev-parse', 'HEAD^{tree}') == tree, 'The committed tree differs from the validated tree. Check the hooks')
     print(branch(), git('rev-parse', '--short', 'HEAD'), git('status', '--short'))
 
 

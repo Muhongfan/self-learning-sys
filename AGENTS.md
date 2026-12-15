@@ -1,24 +1,24 @@
-# learning-sys 项目协作指令
+# Working on learning-sys
 
-每个新会话处理本项目的开发、需求、验收或进度问题时，先主动读取项目根目录的三份最新文档，无需用户提醒。
+At the start of each new session involving development, requirements, acceptance or progress, read the latest versions of these files at the project root in order, without waiting for a reminder.
 
-1. 阅读 `ARCHITECTURE.md`，确认三层职责与依赖方向。
-2. 阅读 `PROCESS.md`，按用户意图区分讨论、登记、开发和验收。
-3. 阅读 `PROGRESS.md`，确认当前阶段、功能编号、验收标准和未完成事项。继续已有任务前，核对实际代码与记录。
+1. Read `ARCHITECTURE.md` to confirm the three layers and dependency direction.
+2. Read `PROCESS.md` to distinguish discussion, registration, implementation and acceptance based on user intent.
+3. Read `PROGRESS.md` to check the current phase, feature IDs, acceptance criteria and open work. Compare the code with the record before resuming a task.
 
-只处理用户当前请求。单纯讨论不自动立项，打开项目不自动开工。涉及数据格式时再核对 `SCHEMA.md`。
+Handle only the current request. Discussion alone does not create a task. Opening the project does not start development. Consult `SCHEMA.md` when working with data formats.
 
-开发时遵守 `features/ → engine/ → data/`，业务规则留在引擎，前端静态资源合计不超过 100 KB。所有写入测试使用临时副本，不改真实学习档案。
+Follow `features/ → engine/ → data/`. Keep business rules in the engine and total frontend static assets at or below 100 KB. Run all write tests on temporary copies. Never modify real learner records during tests.
 
-按 `PROCESS.md` 在开发、阻塞、验证和验收时更新 `PROGRESS.md`。写入前重读最新进度，保留其他任务的变更。交接时写清已验证范围、未验证项和下一步。不要把开发进度写进学习档案。
+Update `PROGRESS.md` during development, when blocked, after verification and at acceptance as specified in `PROCESS.md`. Reread the latest progress before writing and preserve updates to other tasks. At handoff, state what you verified, what remains unverified and what comes next. Never put development progress in learner records.
 
 ## Git Workflow
 
-每次处理任务都先遵守上面的项目阅读顺序，再阅读并执行 [Git 安全规范](GIT_POLICY.md)。运行 `git status` 和 `git branch --show-current`。讨论和评估只读。
+For every task, read the project documents in the order above, then read and follow the [Git safety policy](GIT_POLICY.md). Run `git status` and `git branch --show-current`. Discussions and assessments are read-only.
 
-- 日常开发只用轻量级 **GitHub Flow**。唯一长期分支为 `main`。未经用户明确要求，不切换到 Git Flow，不引入 develop、release、staging 或 production 分支。
-- 有基线后，同一任务复用尚未合并的短期分支，可多次提交。新任务从核实过的 `main` 建分支，格式为 `<type>/<功能编号>-<简短描述>`，例如 `fix/f-005-http-regression`。无编号时使用 `docs/git-workflow` 等形式。无首次提交时按安全规范第 4 节处理。
-- 用户要求修改代码、项目文档或已准入的内容时，AI 自动执行下列两步，无需用户再说 commit。用户当次明确要求不提交时优先遵守。只读请求不运行这两步。
-  1. 编辑前确定任务分支名，运行 `python3 -B tools/task.py start <分支名>` 创建或切换分支。禁止把同名分支当成其他任务复用。若新分支缺少本工具，暂停编辑，说明须先通过 PR 集成 F-004。
-  2. 任务完成并更新进度后，审查差异和新文件全文，运行 `python3 -B tools/task.py finish <分支名> "<type>(<scope>): <摘要>" <文件1> <文件2> ...`。仅传本任务的明确文件路径，禁止目录和通配符。验证通过后自动本地提交，报告分支、提交号、检查结果及遗留改动。检查失败保留改动，修复后重试，不绕过工具。
-- 推送、创建 PR、合并、打标签、发布和删除分支分别按安全规范第 7 节取得授权。日常仅通过获授权的 PR 合入 `main`。
+- Use lightweight **GitHub Flow** for daily development. Keep `main` as the sole long-lived branch. Do not adopt Git Flow or introduce develop, release, staging or production branches without an explicit user request.
+- Once a baseline exists, reuse the unmerged short-lived branch for the same task. Multiple commits are allowed. Start new tasks from verified `main` using `<type>/<feature-id>-<short-description>`, e.g. `fix/f-005-http-regression`. For unnumbered work use names like `docs/git-workflow`. Before the first commit, follow section 4 of the safety policy.
+- When the user requests changes to code, project documentation or approved content, the AI automatically performs both steps below without a separate commit request. Honor an explicit request to skip committing this time. Skip both steps for read-only requests.
+  1. Before editing, choose the task branch and run `python3 -B tools/task.py start <branch>` to create or switch to it. Never reuse a name belonging to a different task. If the new branch lacks this tool, pause editing and explain that F-004 must first be integrated through a PR.
+  2. After completing the task and updating progress, review the diff and read new files in full. Run `python3 -B tools/task.py finish <branch> "<type>(<scope>): <summary>" <file1> <file2> ...`. Supply only explicit paths for this task. No directories or wildcards. The tool commits locally after successful validation. Report the branch, commit ID, check results and remaining changes. On failure, preserve the changes, fix the problem and retry without bypassing the tool.
+- Obtain separate authorization under section 7 for pushing, creating PRs, merging, tagging, publishing and deleting branches. Integrate daily work into `main` only through authorized PRs.

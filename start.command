@@ -5,5 +5,5 @@ for python in "$(command -v python3)" /opt/homebrew/bin/python3 /usr/local/bin/p
         exec "$python" -B -m features
     fi
 done
-echo "启动需要 Python 3.9 或以上版本。"
+echo "Python 3.9 or later is required."
 exit 1
