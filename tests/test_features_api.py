@@ -3,7 +3,7 @@ from hashlib import sha256
 from http.client import HTTPConnection
 import json
 from pathlib import Path
-from sample_data import build
+from tests.sample_data import build
 import socket
 import tempfile
 import threading

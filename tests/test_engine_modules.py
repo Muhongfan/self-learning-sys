@@ -1,6 +1,6 @@
 from hashlib import sha256
 from unittest.mock import patch
-from sample_data import build
+from tests.sample_data import build
 import tempfile
 import unittest
 from pathlib import Path
