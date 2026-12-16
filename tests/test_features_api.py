@@ -169,6 +169,136 @@ class FeatureTests(unittest.TestCase):
     def test_pass_requires_authorization_and_matching_evidence(self):
         self.pass_first_task()
 
+    def test_readiness_uses_actual_ticket_without_advancing(self):
+        registry = self.root/'curriculum/v2/task-registry.json'
+        rows = json.loads(registry.read_text())
+        for week in (2, 3):
+            task = f'ENG-W{week:02}-D01'
+            rows.append(dict(id=task, week=week, day=1, topic='Upcoming',
+                             planning_status='REGISTRY_ONLY', prerequisites=[rows[-1]['id']],
+                             ticket=f'accelerator/tickets/{task}.json'))
+        registry.write_text(json.dumps(rows))
+        (registry.parent/'tickets/ENG-W03-D01.json').write_text(
+            json.dumps(dict(id='ENG-W03-D01', planning_status='DRAFT')))
+        engine = self.server.state
+        engine.rebuild_snapshot()
+        before = self.files()
+        for task, expected in [('ENG-W02-D01', 'MISSING_TICKET'), ('ENG-W03-D01', 'DRAFT'),
+                               ('ENG-W01-D02', 'PREREQUISITES')]:
+            result = self.request('/api/readiness?task_id='+task)
+            self.assertEqual(result['readiness'], expected)
+            self.assertTrue(result['reason'])
+            with self.assertRaisesRegex(ValueError, result['reason']):
+                engine.append(task_id=task, to='IN_PROGRESS', note='Direct start')
+        self.request('/api/readiness?task_id=ENG-W99-D01', status=400)
+        self.assertEqual(self.files(), before)
+        self.pass_first_task()
+        state = self.request('/api/today')['state']
+        self.assertEqual((state['task_id'], state['readiness']), ('ENG-W01-D02', 'READY'))
+        _, work = self.workspace()
+        self.assertEqual(len(work['files']), 8)
+
+    def set_senior_quality(self, result, task='ENG-W01-D01'):
+        path = self.root/f'curriculum/v2/tickets/{task}.json'
+        ticket = json.loads(path.read_text())
+        path.write_text(json.dumps(ticket | dict(senior_quality=result)))
+
+    def test_senior_notice_allows_start_and_workspace_submission(self):
+        before = self.files()
+        for quality in ('NOT_MET', 'PARTIAL', 'MET', 'NOT_ASSESSED', 'NOT_APPLICABLE'):
+            self.set_senior_quality(quality)
+            check = self.request('/api/readiness?task_id=ENG-W01-D01')
+            state = self.request('/api/today')['state']
+            self.assertEqual(state['actions'], ['IN_PROGRESS'])
+            for result in (check, state):
+                self.assertEqual(result['readiness'], 'READY')
+                self.assertIsNone(result['reason'])
+                self.assertEqual(bool(result['advisory']), quality in ('NOT_MET', 'PARTIAL'))
+            self.assertEqual(check['advisory'], state['advisory'])
+        self.assertEqual(self.files(), before)
+        self.set_senior_quality('NOT_MET')
+        self.collected()
+        self.assertEqual(self.request('/api/state')['status'], 'READY_FOR_REVIEW')
+
+    def test_senior_notice_allows_external_submission(self):
+        self.set_senior_quality('PARTIAL')
+        self.prepare_review()
+        self.assertEqual(self.request('/api/state')['status'], 'READY_FOR_REVIEW')
+
+    def test_senior_result_does_not_override_prerequisites(self):
+        task = 'ENG-W01-D02'
+        for quality in ('MET', 'NOT_MET'):
+            self.set_senior_quality(quality, task)
+            check = self.request('/api/readiness?task_id='+task)
+            self.assertEqual(check['readiness'], 'PREREQUISITES')
+            with self.assertRaisesRegex(ValueError, 'Complete these tasks first'):
+                self.server.state.append(task_id=task, to='IN_PROGRESS', note='Attempt')
+
+    def test_blocked_lesson_stays_visible_and_cannot_start(self):
+        task = 'ENG-W01-D01'
+        file = self.root/f'curriculum/v2/tickets/{task}.json'
+        ticket = json.loads(file.read_text())
+        before = self.files()
+        file.unlink()
+        for raw, expected in [(None, 'MISSING_TICKET'), ('{', 'INVALID'),
+                              (json.dumps(ticket | dict(id='ENG-W01-D02')), 'INVALID'),
+                              (json.dumps(ticket | dict(deliverables=[], senior_quality='MET')), 'INVALID'),
+                              (json.dumps(ticket | dict(senior_quality='UNKNOWN')), 'INVALID'),
+                              (json.dumps(ticket | dict(planning_status='DRAFT', senior_quality='NOT_MET')), 'DRAFT')]:
+            if raw is not None:
+                file.write_text(raw)
+            today = self.request('/api/today')
+            self.assertEqual(today['day']['id'], task)
+            self.assertEqual(today['state']['readiness'], expected)
+            self.assertTrue(today['state']['reason'])
+            self.assertEqual(today['state']['actions'], [])
+            self.transition('IN_PROGRESS', 400)
+        self.assertEqual(self.files(), before)
+        file.write_text(json.dumps(ticket))
+        self.transition('IN_PROGRESS')
+
+    def test_readiness_rechecked_on_all_submission_paths(self):
+        key, work = self.workspace()
+        task = key['task_id']
+        for name in work['files']:
+            (Path(work['directory'])/name).write_text('{"done": true}')
+        path = f'evidence/{task}/submissions/sample/manifest.json'
+        manifest = self.root/'user_records'/path
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text(json.dumps(dict(task_id=task, submission_id='sample')))
+        ticket = self.root/f'curriculum/v2/tickets/{task}.json'
+        engine = self.server.state
+        before = self.files()
+        ticket.unlink()
+        for status in ('MISSING_TICKET', 'DRAFT'):
+            if status == 'DRAFT':
+                ticket.write_text(json.dumps(dict(id=task, planning_status='DRAFT', senior_quality='MET')))
+            state = self.request('/api/state')
+            self.assertEqual(state['readiness'], status)
+            self.assertEqual(state['actions'], [])
+            self.assertEqual(self.request('/api/collect', dict(key, note='Collect'), 400)['error'],
+                             task+': '+state['reason'])
+            self.transition('READY_FOR_REVIEW', 400, path=path)
+            with self.assertRaises(ValueError):
+                engine.publish_evidence(task, key['head'], 'submission', dict(submission_id='a'*64))
+            with self.assertRaises(ValueError):
+                engine.append(task_id=task, to='READY_FOR_REVIEW', note='Direct submission',
+                              submission=path, submission_hash=sha256(manifest.read_bytes()).hexdigest())
+            self.assertEqual(engine.replay()['current']['tasks'][task], 'IN_PROGRESS')
+            self.assertEqual(list(manifest.parent.parent.iterdir()), [manifest.parent])
+            self.assertEqual(self.files(), before)
+
+    def test_existing_submission_survives_ticket_removal(self):
+        path, review, body = self.prepare_review()
+        (self.root/'curriculum/v2/tickets/ENG-W01-D01.json').unlink()
+        before = self.files()
+        self.server.state.rebuild_snapshot()
+        self.assertEqual(self.files(), before)
+        self.assertIn('PASSED', self.request('/api/state')['actions'])
+        review.write_text(json.dumps(body | dict(verdict='rework', acceptance_checks_passed=False)))
+        self.transition('REWORK_REQUIRED', path=path)
+        self.transition('IN_PROGRESS', 400)
+
     def test_rework(self):
         path, review, body = self.prepare_review()
         self.transition('REWORK_REQUIRED', 400, path=path)

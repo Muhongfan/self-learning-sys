@@ -51,6 +51,7 @@ export async function submit(){
   }
   current = key
   $('#task').textContent = task_id ? task_id+' · '+labels[state.status] : 'No pending tasks'
+  $('#workReason').textContent = state.reason || state.advisory || ''
   $('#rework').hidden = !state.rework_feedback
   $('#rework').textContent = 'Previous feedback\n'+(state.rework_feedback || '')
   $('#pending').textContent = reviewing && state.submission ? 'Submission '+state.submission : ''

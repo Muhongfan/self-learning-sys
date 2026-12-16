@@ -1,4 +1,18 @@
 import {$, api, element, labels, notify} from './api.js'
+
+$('#lookup').onsubmit = async event => {
+  event.preventDefault()
+  const form = event.currentTarget, result = $('#lookupResult')
+  const id = form.elements.task.value.trim().toUpperCase()
+  form.inert = true
+  result.textContent = 'Checking…'
+  try {
+    const check = await api('readiness?task_id='+encodeURIComponent(id))
+    result.textContent = check.task_id+' · '+(check.reason || check.advisory || 'Lesson ready.')
+  } catch (error) { result.textContent = error.message }
+  finally { form.inert = false }
+}
+
 export async function today(){
   const {state,day} = await api('today')
   $('#count').textContent = state.passed+' / '+state.total
@@ -6,7 +20,9 @@ export async function today(){
   $('progress').value = state.passed
   $('#topic').textContent = day?.topic ?? 'No pending tasks'
   $('#week').textContent = day ? 'WEEK '+day.week+'   /   DAY '+day.day+'  · '+day.id : ''
-  $('#badge').textContent = labels[state.status] || 'No tasks'
+  $('#badge').textContent = state.reason ? 'Lesson not ready' : labels[state.status] || 'No tasks'
+  $('#todayReason').textContent = state.reason || state.advisory || ''
+  $('#today .btn').hidden = !!state.reason
   for(const s of ['#lesson','#checks','#files']) $(s).replaceChildren()
   if (!day) return
   const titles = {learning_goals:'Learning goals',reading:'Reading materials',reading_questions:'Reading questions',implementation:'Hands-on practice',verification:'Acceptance criteria',deliverables:'Deliverables',test_command:'Test command'}
