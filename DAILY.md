@@ -32,4 +32,4 @@ If an AI request fails, retry or import a review manually without resubmitting. 
 
 ## Isolated feature checks
 
-Run `python3 -B -m tests.session` from the project root and open the printed loopback URL. Each launch uses a new fictional course, its own workspace and a unique TEST number in the sticky yellow banner and browser tab. External AI calls are disabled. Use manual review with fictional content only. Press Ctrl+C to close the session and discard its temporary data.
+Run `python3 -B -m tests.session` from the project root and open the printed loopback URL. Each launch uses a new fictional course, its own workspace and a unique TEST number in the sticky yellow banner and browser tab. External AI calls are disabled. Use manual review with fictional content only. Sessions close and discard temporary data after 30 minutes. Set the lifetime with `--seconds 600` for a ten-minute check or press Ctrl+C to stop early.
