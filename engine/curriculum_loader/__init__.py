@@ -69,7 +69,7 @@ class CurriculumLoader:
         check_ticket(ticket, task)
         return ticket
 
-    def day(self, task_id):
+    def day(self, task_id, *, require_detailed=False):
         check(task_id, 'Task', 'task_id')
         docs, _ = scan(self.root, paths=[REGISTRY])
         task = next((t for t in docs[REGISTRY] if t['id'] == task_id), None)
@@ -78,6 +78,8 @@ class CurriculumLoader:
             ticket = self.ticket(task) or {}
         except ValueError as exc:
             return {**task, 'lesson': {}, 'materials': [], 'ticket_error': str(exc)}
+        if require_detailed:
+            require(ticket.get('planning_status') == 'DETAILED', task_id, 'Lesson changed. Refresh the page.')
         prefix = f"w{task['week']:02}/day{task['day']:02}/"
         assets = {}
         directory = self.resolve('labs/'+prefix)

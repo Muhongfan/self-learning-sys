@@ -105,6 +105,12 @@ A detailed V2 ticket may include `senior_quality` with one of `MET`, `PARTIAL`, 
 
 For otherwise ready lessons, `PARTIAL` and `NOT_MET` produce an `advisory` in the readiness and state responses. Keep `readiness` at `READY` and `reason` null. A blocking reason takes precedence over the notice. Pending submissions remain reviewable without rechecking the ticket.
 
+### V2 draft workspace recovery (F-019)
+
+After a successful detailed preparation, `workspace/.scopes/<task_id>.json` stores `{task_id: Task, head: H, files: Path[+]}`. This local metadata contains only the task, current event hash and prepared paths. Keep it outside the deliverables and evidence. It assumes the same trusted local storage as the course registry.
+
+State sets `draft_workspace` only for an active in-progress draft. Load and save require a matching scope and existing regular files. Drafts cannot expand this list, create files or authorize submission. Missing or stale scope requires preparation with the detailed ticket restored. No historical records are migrated.
+
 ## 3. Learning events
 
 `data/user_records/state/events.jsonl` is the append-only source of truth. The following covers workflows already in the log. Extend the contract before introducing states or roles.

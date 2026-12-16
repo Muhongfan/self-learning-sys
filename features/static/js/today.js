@@ -22,7 +22,7 @@ export async function today(){
   $('#week').textContent = day ? 'WEEK '+day.week+'   /   DAY '+day.day+'  · '+day.id : ''
   $('#badge').textContent = state.reason ? 'Lesson not ready' : labels[state.status] || 'No tasks'
   $('#todayReason').textContent = state.reason || state.advisory || ''
-  $('#today .btn').hidden = !!state.reason
+  $('#today .btn').hidden = !!state.reason && !state.draft_workspace
   for(const s of ['#lesson','#checks','#files']) $(s).replaceChildren()
   if (!day) return
   const titles = {learning_goals:'Learning goals',reading:'Reading materials',reading_questions:'Reading questions',implementation:'Hands-on practice',verification:'Acceptance criteria',deliverables:'Deliverables',test_command:'Test command'}

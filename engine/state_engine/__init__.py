@@ -170,6 +170,7 @@ class StateEngine:
             if previous:
                 feedback = docs['user_records/'+previous].get('feedback')
         return dict(task_id=key, status=status, actions=actions, path_hint=path_hint,
+                    draft_workspace=status == 'IN_PROGRESS' and result.code == 'DRAFT',
                     readiness=result.code, reason=result.reason, advisory=result.advisory,
                     rework_feedback=feedback,
                     head=report['head'], submission=last.get('submission'),

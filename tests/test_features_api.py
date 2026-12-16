@@ -359,6 +359,61 @@ class FeatureTests(unittest.TestCase):
         key = dict(task_id=state['task_id'], head=state['head'])
         return key, self.request('/api/workspace', key)
 
+    def test_draft_preserves_only_prepared_files(self):
+        key, work = self.workspace()
+        task = key['task_id']
+        directory = Path(work['directory'])
+        ticket = self.root/f'curriculum/v2/tickets/{task}.json'
+        original = ticket.read_bytes()
+        before = self.files()
+        payload = dict(key, name='notes.md', version=work['files']['notes.md']['version'], text='Keep my edit')
+        ticket.write_text(json.dumps(dict(id=task, planning_status='DRAFT')))
+        state = self.request('/api/today')['state']
+        self.assertTrue(state['draft_workspace'])
+        self.assertEqual(state['actions'], [])
+        saved = self.request('/api/workspace/save', payload)
+        self.request('/api/workspace/save', dict(payload, text='Stale'), 400)
+        self.request('/api/workspace/save', dict(payload, head='0'*64), 400)
+        self.request('/api/collect', dict(key, note='Blocked'), 400)
+
+        # A fresh service must recover scope without trusting draft additions.
+        ticket.write_text(json.dumps(dict(id=task, planning_status='DRAFT', deliverables=['private.txt'])))
+        private = directory/'private.txt'
+        private.write_text('private')
+        (directory/'result.json').unlink()
+        with create_server(data_dir=self.root, bind_and_activate=False) as fresh:
+            loaded = fresh.workspace.prepare(**key)
+        self.assertEqual(set(loaded['files']), set(work['files']) - {'result.json'})
+        self.assertEqual(loaded['files']['notes.md'], saved)
+        self.assertFalse((directory/'result.json').exists())
+        for name in ('private.txt', '../outside', 'result.json'):
+            self.request('/api/workspace/save', dict(payload, name=name, version=sha256(b'private').hexdigest()), 400)
+        self.assertEqual(private.read_text(), 'private')
+        (directory/'notes.md').write_text('IDE edit')
+        self.request('/api/workspace/save', dict(payload, version=saved['version']), 400)
+        self.assertEqual(self.request('/api/workspace', key)['files']['notes.md']['text'], 'IDE edit')
+        ticket.write_bytes(original)
+        self.assertFalse(self.request('/api/state')['draft_workspace'])
+        self.assertEqual(self.request('/api/workspace', key)['files']['notes.md']['text'], 'IDE edit')
+        self.assertEqual(self.files(), before)
+
+    def test_draft_requires_matching_preparation(self):
+        key, work = self.workspace()
+        task = key['task_id']
+        ticket = self.root/f'curriculum/v2/tickets/{task}.json'
+        ticket.write_text(json.dumps(dict(id=task, planning_status='DRAFT', deliverables=['notes.md'])))
+        scope = Path(work['directory']).parent/'.scopes'/(task+'.json')
+        original = json.loads(scope.read_text())
+        for change in (dict(head='0'*64), dict(task_id='ENG-W01-D02'), dict(files=['../outside']), None):
+            if change is None:
+                scope.unlink()
+            else:
+                scope.write_text(json.dumps(original | change))
+            self.request('/api/workspace', key, 400)
+            self.request('/api/workspace/save', dict(key, name='notes.md', text='Denied',
+                         version=work['files']['notes.md']['version']), 400)
+        self.assertEqual((Path(work['directory'])/'notes.md').read_text(), '')
+
     def test_workspace_scope_and_conflicts(self):
         key, work = self.workspace()
         directory = Path(work['directory'])
