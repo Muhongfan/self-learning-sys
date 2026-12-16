@@ -27,15 +27,29 @@ class Workspace:
         self.base = state.root.parent/'workspace'
         self.lock = RLock()
 
-    def _day(self, task_id, head):
+    def _scope(self, task_id):
+        return self._path('.scopes', task_id+'.json')
+
+    def _day(self, task_id, head, *, editing=False):
         state = self.state.status()
         require(state['task_id'] == task_id and state['head'] == head and
                 state['status'] == 'IN_PROGRESS', 'state', 'Start the task or refresh the page')
+        if editing and state['draft_workspace']:
+            # Draft tickets can omit deliverables or list different files.
+            path = self._scope(task_id)
+            error = 'No prepared file list for this attempt. Restore the detailed lesson and reload.'
+            require(path.is_file(), task_id, error)
+            scope = decode(path.read_bytes(), 'workspace scope')
+            check(scope, {'task_id': 'Task', 'head': 'H', 'files': 'Path[+]'}, 'workspace scope')
+            require(scope['task_id'] == task_id and scope['head'] == head, task_id, error)
+            names = [name for name in scope['files'] if self._path(task_id, name).exists()]
+            require(names, task_id, 'No prepared files remain. Drafts cannot create files.')
+            return dict(id=task_id, materials=[], lesson={}), names, False
         require('READY_FOR_REVIEW' in state['actions'], task_id, state['reason'])
-        day = self.loader.day(task_id)
+        day = self.loader.day(task_id, require_detailed=True)
         names = day['lesson'].get('deliverables')
         check(names, 'S[+]', 'Lesson deliverables')
-        return day, names
+        return day, names, True
 
     def _path(self, task_id, name):
         check(name, 'Path', 'file')
@@ -67,32 +81,41 @@ class Workspace:
                                ready=bool(text.strip() and text.strip() != template.strip()))
         return files
 
+    @staticmethod
+    def _replace(path, text):
+        with NamedTemporaryFile(dir=path.parent, delete=False) as out:
+            temp = Path(out.name)
+            out.write(text.encode())
+        try:
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
+
     def prepare(self, task_id, head):
         with self.lock:
-            day, names = self._day(task_id, head)
-            return dict(directory=str(self.base/task_id), files=self._files(day, names, True),
+            day, names, initialize = self._day(task_id, head, editing=True)
+            files = self._files(day, names, initialize)
+            if initialize:
+                path = self._scope(task_id)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                self._replace(path, json.dumps(dict(task_id=task_id, head=head, files=names)))
+            return dict(directory=str(self.base/task_id), files=files,
                         command=day['lesson'].get('test_command'))
 
     def save(self, task_id, head, name, text, version):
         with self.lock:
-            day, names = self._day(task_id, head)
+            day, names, _ = self._day(task_id, head, editing=True)
             require(name in names and isinstance(text, str), 'file', 'Only files listed for this lesson are allowed')
             require(len(text.encode()) <= 256000, name, 'File exceeds 256 KB')
             path = self._path(task_id, name)
             require(path.exists() and digest(path.read_bytes()) == version, name, 'The file has changed. Reload it')
-            with NamedTemporaryFile(dir=path.parent, delete=False) as out:
-                temp = Path(out.name)
-                out.write(text.encode())
-            try:
-                temp.replace(path)
-            finally:
-                temp.unlink(missing_ok=True)
+            self._replace(path, text)
             return self._files(day, [name])[name]
 
     def collect(self, task_id, head, note):
         check(note, 'S', 'note')
         with self.lock:
-            day, names = self._day(task_id, head)
+            day, names, _ = self._day(task_id, head)
             files = self._files(day, names)
             missing = [name for name, item in files.items() if not item['ready']]
             require(not missing, 'Deliverables', 'Empty files or unchanged templates: ' + ', '.join(missing))

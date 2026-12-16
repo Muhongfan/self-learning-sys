@@ -14,6 +14,7 @@ function showFile(){
   $('#saved').textContent = ''
 }
 function option(name){
+  if (current.draft) return name
   return (files[name].ready ? '✓ ' : 'Incomplete · ')+name
 }
 names.onchange = () => {
@@ -45,17 +46,26 @@ export async function submit(){
   if (!same) {
     form.reset()
     selected = files = null
+    names.replaceChildren()
     $('#editor').hidden = true
     $('#prompt').hidden = true
     $('#prompt').value = $('#result').value = ''
   }
-  current = key
+  const view = {...key, draft:state.draft_workspace}
+  current = view
+  for (const item of names.options) item.textContent = option(item.value)
   $('#task').textContent = task_id ? task_id+' · '+labels[state.status] : 'No pending tasks'
   $('#workReason').textContent = state.reason || state.advisory || ''
   $('#rework').hidden = !state.rework_feedback
   $('#rework').textContent = 'Previous feedback\n'+(state.rework_feedback || '')
   $('#pending').textContent = reviewing && state.submission ? 'Submission '+state.submission : ''
-  $('#work').hidden = !working
+  const draft = state.draft_workspace
+  $('#work').hidden = !working && !draft
+  $('#prepare').textContent = draft ? 'Reload existing files' : 'Prepare or load workspace'
+  $('#prepareHelp').hidden = draft
+  $('#testHelp').hidden = draft
+  $('#command').hidden = draft
+  if (draft) $('#workReason').textContent += ' You can save existing files. Submission is paused.'
   $('#assessment').hidden = !reviewing
   $('#reviewBody').hidden = true
   $('#manual').hidden = !state.path_hint
@@ -94,7 +104,7 @@ export async function submit(){
     if (selected && files[selected]) names.value = selected
     showFile()
     $('#editor').hidden = false
-    notify('Workspace loaded. A check mark means the file has content. It still needs review.')
+    notify(draft ? 'Existing files loaded. Submission is paused.' : 'Workspace loaded. A check mark means the file has content. It still needs review.')
   })
   $('#write').onclick = () => run(async () => {
     files[selected] = await api('workspace/save',{...key,name:selected,text:source.value,version:files[selected].version})
@@ -105,7 +115,7 @@ export async function submit(){
   form.onsubmit = event => {
     event.preventDefault()
     const to = event.submitter?.value
-    if (!to || current !== key) return
+    if (!to || current !== view) return
     run(async () => {
       if (dirty()) throw Error('Save the current file first')
       const note = fields.note.value.trim()
@@ -119,7 +129,7 @@ export async function submit(){
   }
   if (!reviewing) return
   info = await api('review/info',key)
-  if (current !== key) return
+  if (current !== view) return
   if (!info.available) fields.manual.checked = true
   $('#reviewBody').hidden = !info.available
   $('#scope').textContent = info.names.join(' · ')
