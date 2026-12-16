@@ -12,6 +12,14 @@ Follow `features/ → engine/ → data/`. Keep business rules in the engine and 
 
 Update `PROGRESS.md` during development, when blocked, after verification and at acceptance as specified in `PROCESS.md`. Reread the latest progress before writing and preserve updates to other tasks. At handoff, state what you verified, what remains unverified and what comes next. Never put development progress in learner records.
 
+## Feature acceptance
+
+Apply the [acceptance modes](PROCESS.md#acceptance-modes) to every existing and future feature. At registration, record the mode and assign each criterion to an automated check or a specific user decision in [PROGRESS.md](PROGRESS.md#acceptance-records). Keep the two results separate.
+
+- Run all applicable automated checks yourself. Record the tested revision, scope, results and gaps. Missing, failed, skipped or stale checks cannot establish a pass. Document checks alone cannot verify agent behavior.
+- For AUTO, mark Complete as soon as all agreed checks pass. For HYBRID, require both passing checks and user acceptance of the human criteria. For MANUAL, require explicit user acceptance. Ask only for outstanding judgments. Preserve earlier acceptance decisions.
+- These modes govern software delivery only. They never grant learner authorization, change learning progress, waive Git checks or start another task.
+
 ## Single responsibility
 
 Keep one implementation active at a time. Record its goal, boundaries and acceptance criteria in [PROGRESS.md](PROGRESS.md#current-task). Follow the [parking lot workflow](PROCESS.md#parking-lot) when a side issue comes up.

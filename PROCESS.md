@@ -7,7 +7,7 @@ Track the current phase, requirements and acceptance results in [PROGRESS.md](PR
 Describe the situation, problem and desired outcome. Screenshots, priorities, constraints and acceptance criteria are optional. You do not need to assign an ID or design a solution.
 
 - **Discussion** — “I ran into this problem. What are my options?” Discuss without scheduling.
-- **Registration** — “Add that idea to the backlog for later.” Assign an ID and observable acceptance criteria.
+- **Registration** — “Add that idea to the backlog for later.” Assign an ID, observable acceptance criteria and an [acceptance mode](#acceptance-modes).
 - **Development** — “Implement F-004 and keep the existing entry point.” Work by ID. A direct implementation request can be registered and implemented in the same turn.
 - **Progress** — “Read PROGRESS.md and tell me what I can try, what is blocked and what comes next.”
 - **Acceptance or feedback** — “I accept F-004” or “F-004 still fails when…”. Keep the same ID for unmet criteria and record reproduction steps and expected results.
@@ -51,13 +51,33 @@ Search existing feature and parking lot entries first, including checkpoints on 
 
 If work is paused on an unmerged branch, tell the user where the checkpoint lives. At handoff, report the current result, remaining checks and open or deferred items by ID. Clear the active entry when implementation stops. Preserve paused checkpoints in the corresponding feature rows. Start another task only when the user has selected it. Selecting the next task does not imply acceptance of the previous one.
 
+## Acceptance modes
+
+Classify each criterion at registration, including direct implementation requests. Prefer a reproducible code check whenever it can establish the outcome. Reserve human acceptance for experience, quality or policy decisions that need the user's judgment. Derive the feature mode from its required criteria.
+
+| Mode | Required evidence | When to mark Complete |
+| --- | --- | --- |
+| AUTO | All criteria have automated checks. | All required checks pass on the delivered revision. Record completion without asking for confirmation. |
+| HYBRID | Automated checks plus named human judgments. | All required checks pass and the user has accepted the human criteria. Ask only about pending judgments. |
+| MANUAL | The user decides the outcome. Technical checks may support the decision. | The user explicitly accepts the design or product decision. |
+
+Use the [feature records](PROGRESS.md#acceptance-records) as the template. For every new ID specify the expected outcome, check type and scope, human decision, separate results and next step. Use N/A only where the mode has no such requirement. When requirements change, review the mode and rerun affected checks. Preserve prior results with their scope. Never drop a criterion to work around a missing test.
+
+### Evidence and handoff
+
+1. Use unit tests for rules, integration tests for boundaries and end-to-end tests for workflows. Add regression, recovery and performance checks where the criteria call for them. Write only to disposable copies. Protect real learner records.
+2. Verify agent behavior in a controlled agent session with observable actions and repository state. For recovery use a fresh session without the old conversation. Parsing documents or mocking a session only verifies those narrower checks.
+3. Record the date, revision or candidate, command or scenario, expected and actual results, remaining gaps and any user decision under the same ID. Distinguish passed, partial, failed, blocked and not run. A passing general suite cannot substitute for missing feature coverage. Never claim a live integration from a mock.
+4. Keep incomplete work open. Record a blocker and recovery step when required checks cannot run. Use Awaiting acceptance when ready for user judgment. Keep feedback and failed criteria on the original ID. Include the verified scope, unmet checks, minimal manual steps and next action at handoff.
+5. Apply this policy prospectively to outstanding work. Retain explicit historical acceptance and disclose unverified scope. Feature completion never authorizes a learning pass, release or new implementation. Git validation applies to all modes.
+
 ## Maintaining progress
 
 1. Read the progress table first. Use the next unused F-number. Keep IDs stable across phases. Put unscheduled requests in the backlog and leave unknown priorities blank.
 2. Record the user goal, acceptance criteria and next step. Use the planned phase. Flag scope decisions that need user input separately.
 3. Update the same entry at implementation start, when blocked, after verification and upon receiving acceptance feedback. Update the date, verified scope, remaining work and blockers. Compare code and records before resuming across sessions.
-4. Provide reproducible test results and user trial steps at handoff. Use temporary copies for write tests. Identify pending manual checks even after automated tests pass.
-5. Mark work complete after user acceptance. If the user specified automated tests as the acceptance standard, mark it complete when those tests pass without asking again.
+4. Follow [evidence and handoff](#evidence-and-handoff). Provide trial steps only for outstanding human criteria.
+5. Apply the [completion rule for the recorded mode](#acceptance-modes). Record the date and basis for completion.
 
 | Status | Meaning |
 | --- | --- |
