@@ -9,8 +9,8 @@ from tests.session import session
 
 
 @contextmanager
-def running():
-    with session() as server:
+def running(factory=session):
+    with factory() as server:
         worker = Thread(target=server.serve_forever, args=(0.02,))
         worker.start()
         try:
@@ -61,7 +61,7 @@ class SessionTests(unittest.TestCase):
             for server in (a, b):
                 for url in ('/', '/index.html'):
                     page = request(server, url)
-                    self.assertIn('<title>TEST '+server.test_id, page)
+                    self.assertIn('<title>TEST '+server.test_id[:12], page)
                     self.assertIn('data-session="'+server.test_id+'"', page)
                     self.assertLess(page.index('id="testSession"'), page.index('<main>'))
             request(b, '/api/workspace', {}, 409, a.test_id)

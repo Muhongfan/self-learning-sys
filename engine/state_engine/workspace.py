@@ -160,5 +160,7 @@ class Workspace:
                     'review', 'The pass verdict conflicts with the acceptance results')
         document = dict(result, submission_id=manifest['submission_id'], reviewer=mode,
                         reviewed_at=datetime.now(timezone.utc).isoformat())
+        if self.state.test_id is not None:
+            document['test_session'] = self.state.test_id
         self.state.publish_evidence(task_id, head, 'review', document)
         return dict(path=path, review=document)

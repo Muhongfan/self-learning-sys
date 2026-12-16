@@ -36,7 +36,8 @@
 <button id="write">Save file</button> <span id="saved" role="status"></span>
 </div></div>
 <div id="assessment" class="panel" hidden>
-<h2>Review submitted snapshot</h2><div id="reviewBody" hidden>
+<h2>Review submitted snapshot</h2>
+<p id="reviewContext">A pass advances your learning record only after you confirm it.</p><div id="reviewBody" hidden>
 <p id="scope"></p>
 <div id="methods">
 <p>AI review sends the full contents of your submitted files, study notes and lesson requirements to the configured AI service. Check for secrets and private information first.</p>
@@ -51,7 +52,7 @@
 <label id="manual"><input type="checkbox" name="manual"> Use an existing external evidence path</label>
 <label id="pathLabel"><span></span><input name="path" autocomplete="off"><small></small></label>
 <label>Study notes<textarea required name="note" rows="5" placeholder="Describe what you learned or what needs revision"></textarea></label>
-<label id="auth"><input type="checkbox" name="authorized"> I verified the work and authorize marking this task as passed</label>
+<label id="auth"><input type="checkbox" name="authorized"> <span>I verified the work and authorize marking this task as passed</span></label>
 <div id="actions"></div></form>
 </section>
 <section id="generate" hidden>

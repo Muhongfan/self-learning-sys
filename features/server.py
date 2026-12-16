@@ -51,9 +51,9 @@ class Handler(BaseHTTPRequestHandler):
                     raw = file.read_bytes()
                     if file.name == 'index.html' and self.server.test_id:
                         session = self.server.test_id.encode('ascii')
-                        raw = raw.replace(b'<title>', b'<title>TEST '+session+b' | ')
+                        raw = raw.replace(b'<title>', b'<title>TEST '+session[:12]+b' | ')
                         raw = raw.replace(b'<body>', b'<body><aside id="testSession" data-session="'+session+
-                                          b'">TEST '+session+b' &middot; Fictional data. Changes are temporary.</aside>')
+                                          b'">TEST '+session[:12]+b' &middot; Fictional data. Changes are temporary.</aside>')
                     return self.send(200, raw, mime)
                 fn = GET.get(url.path)
                 params = parse_qs(url.query, keep_blank_values=True, max_num_fields=8)
@@ -86,12 +86,13 @@ class Handler(BaseHTTPRequestHandler):
     do_GET = do_POST = handle_request
 
 
-def create_server(port=8765, *, data_dir=None, provider=chat_provider, reviewer=review_provider, bind_and_activate=True):
+def create_server(port=8765, *, data_dir=None, provider=chat_provider, reviewer=review_provider, bind_and_activate=True, test_id=None):
+    state = StateEngine(data_dir, test_id=test_id)
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler, bind_and_activate=bind_and_activate)
     if not bind_and_activate:
         server.server_port = port
-    server.test_id = None
-    server.state = StateEngine(data_dir)
+    server.test_id = test_id
+    server.state = state
     server.loader = CurriculumLoader(data_dir)
     server.generator = ContentGenerator(provider, data_dir)
     server.workspace = Workspace(server.state, server.loader, reviewer)

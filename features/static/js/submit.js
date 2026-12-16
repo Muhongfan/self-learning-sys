@@ -2,6 +2,13 @@ import {$, api, element, labels, notify} from './api.js'
 const form = $('#record'), fields = form.elements
 const names = $('#names'), source = $('#source')
 const titles = {IN_PROGRESS:'Start learning',READY_FOR_REVIEW:'Submit for review',REWORK_REQUIRED:'Record rework',PASSED:'Confirm pass'}
+const simulated = !!$('#testSession')
+if (simulated) {
+  titles.PASSED = 'Simulate pass'
+  $('#reviewContext').textContent = 'Simulated review. Only this temporary session will advance. Your learning record stays unchanged.'
+  $('#auth span').textContent = 'I confirm a simulated pass for this test session only'
+  $('#ask').hidden = true
+}
 let files, selected, current, busy = false
 const dirty = () => selected && files[selected].text !== source.value
 window.addEventListener('beforeunload', e => {
@@ -123,7 +130,7 @@ export async function submit(){
       else await api('submit',{...key,to,note,learner_authorized:fields.authorized.checked,
         path:fields.manual.checked ? fields.path.value.trim() : info?.path || ''})
       await submit()
-      notify('Recorded '+task_id+' · '+labels[to])
+      notify((simulated ? 'Simulated ' : 'Recorded ')+task_id+' · '+labels[to])
       window.scrollTo(0,0)
     })
   }
@@ -135,7 +142,7 @@ export async function submit(){
   $('#scope').textContent = info.names.join(' · ')
   $('#methods').hidden = !!info.review
   $('#feedback').textContent = info.review ?
-    (info.review.verdict === 'pass' ? 'Pass recommended' : 'Rework required')+'\n'+info.review.feedback+
+    (simulated ? 'Simulation · ' : '')+(info.review.verdict === 'pass' ? 'Pass recommended' : 'Rework required')+'\n'+info.review.feedback+
     '\n'+info.review.high_risk_defects.join('\n') : ''
   render()
   for (const [id,mode] of [['ask','ai'],['export','export'],['import','import']]){

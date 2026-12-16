@@ -20,17 +20,16 @@ def session():
     with TemporaryDirectory(prefix='learning-test-') as folder:
         root = Path(folder)/'data'
         build(root)
-        with create_server(0, data_dir=root, provider=offline, reviewer=offline) as server:
+        with create_server(0, data_dir=root, provider=offline, reviewer=offline, test_id=token_hex(32)) as server:
             if server.server_port == 8765:
                 raise RuntimeError('Reserved learning port selected. Relaunch the test.')
-            server.test_id = token_hex(6)
             yield server
 
 
 def serve(seconds):
     with session() as server:
         deadline = monotonic() + seconds
-        print(f'TEST {server.test_id}  http://127.0.0.1:{server.server_port}/#today', flush=True)
+        print(f'TEST {server.test_id[:12]}  http://127.0.0.1:{server.server_port}/#today', flush=True)
         print(f'Temporary data expires in {seconds} seconds. Press Ctrl+C to stop early.', flush=True)
         while (remaining := deadline - monotonic()) > 0:
             server.timeout = min(remaining, 0.5)

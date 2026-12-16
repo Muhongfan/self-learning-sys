@@ -12,7 +12,7 @@ from typing import NamedTuple, Optional
 from engine.curriculum_loader import CurriculumLoader
 from engine.schema_validator import CURRENT, LOG, REGISTRY, ROOT, scan
 from engine.schema_validator.contracts import check, require
-from .replay import TRANSITIONS, events, project
+from .replay import TRANSITIONS, check_session, events, project
 
 
 READINESS_REQUIRED = ('IN_PROGRESS', 'READY_FOR_REVIEW')
@@ -25,8 +25,12 @@ class Readiness(NamedTuple):
 
 
 class StateEngine:
-    def __init__(self, data_dir=None):
+    def __init__(self, data_dir=None, *, test_id=None):
         self.root = Path(data_dir) if data_dir else ROOT / 'data'
+        if test_id is not None:
+            check(test_id, 'H', 'test session')
+            require(self.root.resolve() != (ROOT/'data').resolve(), 'test session', 'Use isolated test data')
+        self.test_id = test_id
         self.loader = CurriculumLoader(self.root)
         self.log_path = self.root / LOG
         self.current_path = self.root / CURRENT
@@ -48,16 +52,39 @@ class StateEngine:
             paths.append(CURRENT)
         return scan(self.root, paths=paths)
 
+    def _check_new_evidence(self, docs, row):
+        # Called after path, digest, pending submission and authorization checks.
+        if 'submission' not in row:
+            return
+        path = row['submission']
+        manifest = docs['user_records/'+path]
+        check(manifest, 'Map', 'manifest')
+        require(manifest.get('task_id') == row['task_id'] and
+                manifest.get('submission_id') == Path(path).parent.name,
+                'manifest', 'This submission belongs to a different task')
+        if 'review' not in row:
+            return
+        review = docs['user_records/'+row['review']]
+        check(review, 'Map', 'review')
+        require(review.get('submission_id') == manifest['submission_id'] and
+                review.get('manifest_sha256') == row['submission_hash'],
+                'review', 'The review does not match this submission')
+        if row['to'] == 'PASSED':
+            require(review.get('verdict') == 'pass' and review.get('acceptance_checks_passed') is True
+                    and review.get('high_risk_defects') == [], 'review', 'The review did not pass')
+        else:
+            require(review.get('verdict') == 'rework', 'review', 'The review did not request changes')
+
     def replay(self):
         with self._locked():
             docs, hashes = self._read()
-            return {'report': events(docs, hashes), 'current': docs[CURRENT]}
+            return {'report': events(docs, hashes, self.test_id), 'current': docs[CURRENT]}
 
     def rebuild_snapshot(self):
         """Recover a missing or stale cache after interruption of a committed append."""
         with self._locked(True):
             docs, hashes = self._read(snapshot=False)
-            current = project(docs, hashes)
+            current = project(docs, hashes, self.test_id)
             self._commit(current)
             return current
 
@@ -89,7 +116,7 @@ class StateEngine:
         check(task_id, 'Task', 'task_id')
         with self._locked(True):
             docs, hashes = self._read()
-            report = events(docs, hashes)
+            report = events(docs, hashes, self.test_id)
             if expected_head is not None:
                 require(report['head'] == expected_head, 'state', 'Progress has changed. Refresh the page')
             tasks = docs[CURRENT]['tasks']
@@ -105,7 +132,8 @@ class StateEngine:
                                    separators=(',', ':'), allow_nan=False).encode()
             row['hash'] = sha256(canonical).hexdigest()
             docs[LOG].append(row)
-            current = project(docs, hashes)
+            current = project(docs, hashes, self.test_id)
+            self._check_new_evidence(docs, row)
             raw = self.log_path.read_bytes()
             require(sha256(raw).hexdigest() == hashes[LOG], LOG, 'log changed during append')
             if raw and not raw.endswith(b'\n'):
@@ -139,13 +167,13 @@ class StateEngine:
         check(task_id, 'Task', 'task_id')
         with self._locked():
             docs, hashes = self._read()
-            events(docs, hashes)
+            events(docs, hashes, self.test_id)
             result = self._readiness(docs, task_id)
             return dict(task_id=task_id, readiness=result.code, reason=result.reason,
                         advisory=result.advisory)
 
     def _status(self, docs, hashes):
-        report = events(docs, hashes)
+        report = events(docs, hashes, self.test_id)
         tasks = docs[CURRENT]['tasks']
         active = next((k for k,v in tasks.items() if v not in ('PASSED','NOT_STARTED')), None)
         key = active or next((t['id'] for t in docs[REGISTRY]
@@ -200,23 +228,13 @@ class StateEngine:
                 kind = 'submission' if to == 'READY_FOR_REVIEW' else 'review'
                 key = 'user_records/'+path
                 require(key in docs and isinstance(docs[key], dict), 'path', 'The evidence file is missing or invalid')
-                obj = docs[key]
                 evidence = {kind: path, kind+'_hash': hashes[key]}
-                if kind == 'submission':
-                    require(obj.get('task_id') == task_id and obj.get('submission_id') == Path(path).parent.name,
-                            'manifest', 'This submission belongs to a different task')
-                else:
+                if kind == 'review':
                     sub = state['submission']
-                    digest = hashes['user_records/'+sub]
-                    require(obj.get('submission_id') == Path(sub).parent.name and
-                            obj.get('manifest_sha256') == digest, 'review', 'The review does not match this submission')
-                    evidence.update(submission=sub, submission_hash=digest)
+                    evidence.update(submission=sub, submission_hash=hashes['user_records/'+sub])
                     if to == 'PASSED':
-                        require(obj.get('verdict') == 'pass' and obj.get('acceptance_checks_passed') is True
-                                and obj.get('high_risk_defects') == [], 'review', 'The review did not pass')
                         evidence['learner_authorized'] = True
                     else:
-                        require(obj.get('verdict') == 'rework', 'review', 'The review did not request changes')
                         evidence['withdrawal'] = False
         return self.append(task_id=task_id, to=to, expected_head=head, note=note, **evidence)
 
@@ -237,6 +255,9 @@ class StateEngine:
                         'state', 'Submit your work for review first')
                 identifier = head
                 name = 'review.json'
+            if self.test_id is not None and 'test_session' not in document:
+                document = dict(document, test_session=self.test_id)
+            check_session(document, self.test_id)
             relative = Path('evidence')/task_id/(kind+'s')/identifier/name
             target = self.root/'user_records'/relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -257,4 +278,6 @@ class StateEngine:
             key = 'user_records/'+state['submission']
             path = f'evidence/{task_id}/reviews/{head}/review.json'
             review = docs.get('user_records/'+path)
+            if review is not None:
+                check_session(review, self.test_id)
             return docs[key], hashes[key], path, review

@@ -16,7 +16,13 @@ TRANSITIONS = {
 }
 
 
-def project(docs, hashes):
+def check_session(document, test_id):
+    require(isinstance(document, dict) and document.get('test_session') == test_id and
+            ('test_session' in document) == (test_id is not None),
+            'evidence', 'Evidence belongs to a different session')
+
+
+def project(docs, hashes, test_id=None):
     tasks = {row['id']: 'NOT_STARTED' for row in docs[REGISTRY]}
     pending = {}
     prev = None
@@ -46,6 +52,7 @@ def project(docs, hashes):
                     path+'.'+kind, 'invalid evidence path')
             require(hashes.get('user_records/'+value) == row[kind+'_hash'],
                     path+'.'+kind+'_hash', 'missing evidence or digest mismatch')
+            check_session(docs['user_records/'+value], test_id)
         if 'submission' in row:
             ref = row['submission'], row['submission_hash']
             if 'review' in row:
@@ -57,8 +64,8 @@ def project(docs, hashes):
     return dict(schema=1, curriculum_version='2.0', tasks=tasks, last_event=prev)
 
 
-def events(docs, hashes):
-    current = project(docs, hashes)
+def events(docs, hashes, test_id=None):
+    current = project(docs, hashes, test_id)
     require(current == docs[CURRENT], CURRENT, 'snapshot differs from replay')
     return dict(events=len(docs[LOG]), tasks=len(current['tasks']),
                 head=current['last_event'], log_sha256=hashes[LOG])
