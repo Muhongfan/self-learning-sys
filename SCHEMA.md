@@ -95,6 +95,10 @@ Block = {type: "paragraph"|"commands", text: S}
 - SourceID must match `^SRC-[0-9a-f]{12}$`. Each source_id and every entry in source_ids must exist in sources. Keep references empty in this version, as in all current records. Cite specific sources through mentor. Only two lessons include sections. Each table row must have as many columns as the header.
 - commands are for display only. expected describes anticipated results. Neither provides evidence of execution or success.
 
+### V2 registry IDs (F-018)
+
+Each row of `curriculum/v2/task-registry.json` must be an object with a unique `id` matching `ENG-W[0-9]{2}-D[0-9]{2}`. Validate the whole array before lookup or replay. Errors identify the file, one-based row and field. Duplicates also identify the first row.
+
 ### V2 course quality notice (F-006)
 
 A detailed V2 ticket may include `senior_quality` with one of `MET`, `PARTIAL`, `NOT_MET`, `NOT_ASSESSED` or `NOT_APPLICABLE`. Omission preserves existing ticket behavior. Reject unknown values as malformed ticket data. This field describes the course only. It never supplies a learner grade, authorizes a draft or changes event history.

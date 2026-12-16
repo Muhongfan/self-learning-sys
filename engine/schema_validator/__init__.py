@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 
-from .contracts import check, require, proposal, daily, source, lesson
+from .contracts import check, require, scalar, proposal, daily, source, lesson
 
 ROOT = Path(__file__).resolve().parents[2]
 V2 = 'curriculum/v2/'
@@ -87,6 +87,19 @@ def courses(docs, hashes):
                 lessons=count, sources=len(d['sources']))
 
 
+def check_registry_ids(rows):
+    first = {}
+    for number, row in enumerate(rows, 1):
+        field = f'{REGISTRY} row {number}.id'
+        require(isinstance(row, dict), field, 'expected an object')
+        require('id' in row, field, 'missing')
+        task = row['id']
+        require(scalar(task, 'Task'), field, 'expected ENG-Wnn-Dnn')
+        if task in first:
+            raise ValueError(f'{field}: duplicate {task} from row {first[task]}')
+        first[task] = number
+
+
 def scan(root, *, paths=None, assets=None):
     docs, hashes = {}, {}
     require(not root.is_symlink(), str(root), 'symlink')
@@ -112,6 +125,8 @@ def scan(root, *, paths=None, assets=None):
             obj = decode(raw, key)
             legacy = key in (REGISTRY, 'projects/historical/sources/original-structure-records.json')
             require(isinstance(obj, list if legacy else dict), key, 'invalid root type')
+            if key == REGISTRY:
+                check_registry_ids(obj)
             docs[key] = obj
         elif file.suffix.lower() == '.jsonl':
             rows = []

@@ -7,6 +7,7 @@ from pathlib import Path
 import json
 
 from engine.curriculum_loader import CurriculumLoader
+from engine.schema_validator import check_registry_ids
 from engine.state_engine import StateEngine
 from engine.content_generator import ContentGenerator
 
@@ -19,6 +20,14 @@ def setUpModule():
 
 
 class EngineTests(unittest.TestCase):
+    def test_registry_id_contract(self):
+        for row, reason in [(None, 'expected an object'), ({}, 'missing')] + [
+                ({'id': value}, 'expected ENG-Wnn-Dnn')
+                for value in (None, 1, [], '', 'ENG-W1-D01', 'ENG-W01-D01 ', 'ENG-W０１-D01')]:
+            with self.subTest(row=row), self.assertRaises(ValueError) as error:
+                check_registry_ids([{'id': 'ENG-W01-D01'}, row])
+            self.assertEqual(str(error.exception), 'curriculum/v2/task-registry.json row 2.id: '+reason)
+
     def test_loader_reads_and_validates_data(self):
         result = CurriculumLoader(DATA).load()
         self.assertEqual(result["summary"]["modules"], 1)
