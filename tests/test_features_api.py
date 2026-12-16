@@ -169,6 +169,29 @@ class FeatureTests(unittest.TestCase):
     def test_pass_requires_authorization_and_matching_evidence(self):
         self.pass_first_task()
 
+    def test_registry_errors_precede_lookup_and_replay(self):
+        self.transition('IN_PROGRESS')
+        path = self.root/'curriculum/v2/task-registry.json'
+        original = path.read_bytes()
+        rows = json.loads(original)
+        task = rows[0]['id']
+        before = self.files()
+        replay = self.server.state.replay()
+        for row, reason in [({}, 'missing'), ({'id': 3}, 'expected ENG-Wnn-Dnn'),
+                            (dict(rows[0], ticket='other.json'), f'duplicate {task} from row 1')]:
+            path.write_text(json.dumps(rows + [row]))
+            expected = f'curriculum/v2/task-registry.json row {len(rows)+1}.id: {reason}'
+            for url in ('/api/today', '/api/readiness?task_id='+task):
+                self.assertEqual(self.request(url, status=400)['error'], expected)
+            for read in (lambda: self.server.loader.day(task), self.server.state.replay):
+                with self.assertRaises(ValueError) as error:
+                    read()
+                self.assertEqual(str(error.exception), expected)
+            self.assertEqual(self.files(), before)
+        path.write_bytes(original)
+        self.assertEqual(self.server.state.replay(), replay)
+        self.assertEqual(self.files(), before)
+
     def test_readiness_uses_actual_ticket_without_advancing(self):
         registry = self.root/'curriculum/v2/task-registry.json'
         rows = json.loads(registry.read_text())
