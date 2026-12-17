@@ -1,12 +1,12 @@
 # Learning system development progress
 
-Current phase **4.2** · Updated **2026-12-15** · [Collaboration process](PROCESS.md) · [Daily guide](DAILY.md)
+Current phase **4.2** · Updated **2026-12-16** · [Collaboration process](PROCESS.md) · [Daily guide](DAILY.md)
 
 This summary draws on existing delivery records. The 4.2 design has been accepted. Each implementation has its own acceptance record.
 
 ## Current task
 
-No active implementation. F-006 and F-018 integrated via PRs #5 and #6. F-019 complete locally. The combined register has 30 features. On 2026-12-15 the acceptance policy review verified 27 unique feature records, preserved their statuses and checked all 14 risk mappings. F-002 and F-003 await Day 2 and Day 3 feedback. F-017 awaits user judgment on its separate branch.
+F-019 integrated via PR #7. F-028 awaits visual acceptance. F-029 complete. F-030 awaits review wording acceptance. No active implementation. The combined register has 30 features. On 2026-12-15 the acceptance policy review verified 27 unique feature records, preserved their statuses and checked all 14 risk mappings. F-002 and F-003 await Day 2 and Day 3 feedback. F-017 awaits user judgment on its separate branch.
 
 ## Parking lot
 
@@ -47,7 +47,7 @@ Follow-up comparisons found intermittent `BrokenPipeError` in `test_isolation` a
 
 ## Agreed roadmap and backlog
 
-The direction for 4.3–4.6 was confirmed on 2026-12-14. Unscheduled work has yet to start. The next available ID is F-031. Keep F-018 first after F-006 acceptance, followed by F-019. After both fixes and the current acceptance round, schedule F-028 → F-029 → F-030 before F-007. Start each feature only on explicit selection. Coordinate draft saves with F-020.
+The direction for 4.3–4.6 was confirmed on 2026-12-14. Unscheduled work has yet to start. The next available ID is F-031. Keep F-018 first after F-006 acceptance, followed by F-019. After both fixes, schedule F-028 → F-029 → F-030 before F-007. Start each feature only on explicit selection. Coordinate draft saves with F-020.
 
 All 14 implementation checks remain open in the [formal acceptance checklist](DATA_ARCHITECTURE.md#formal-acceptance-checklist). Apply the linked risk scenarios before closing each feature and record evidence for each risk. A feature decision alone cannot close another feature's checks.
 
@@ -77,11 +77,11 @@ All 14 implementation checks remain open in the [formal acceptance checklist](DA
 | F-025 | Encrypted backup and recovery (P-005) |  | Unscheduled | HYBRID | Recovery tests restore a complete encrypted fixture independently and reject wrong keys, corruption and missing files. | Approve destination, retention, cadence and key custody. | R13. Restore a consistent generation independently, verify references and reject damage without changing live files. | Decide destination, retention, cadence and key custody before any real backup. |
 | F-026 | Scoped reads and rebuildable indexes (P-005) |  | Unscheduled | AUTO | Performance and recovery tests measure unrelated reads at R10 scale, rebuild missing indexes and detect damaged evidence. | N/A | R10. Warm Today reads zero unrelated evidence files. Recover missing indexes and detect corrupted evidence during audit. | Trace reads on the checklist scale fixture. |
 | F-027 | Learning data architecture 2.1 design |  | Complete | MANUAL | N/A | Accepted. Approve the design and retain all 14 runtime checks. | All R01–R14 have a design decision, baseline observation, observable acceptance scenario and owner. Align architecture, data contract and roadmap. | User accepted the design at `9d55d24` on 2026-12-15. Retain all 14 checks for feature implementation. No feature activation. |
-| F-028 | 4.3 Distinguish and isolate test sessions |  | Unscheduled | HYBRID | Pending. Launch two isolated fixtures concurrently. Verify a persistent test label on Today, Workspace and review after navigation and reload. Test saves and submissions must leave the other fixture unchanged. | Pending. Confirm the test session is immediately recognizable with both windows open. | Keep the test environment visible throughout the workflow and isolate test writes from learner files. | Define the test launch mode and label before testing cleanup. |
-| F-029 | 4.3 Stop test services automatically |  | Unscheduled | AUTO | Pending. On success, failure and interruption, verify the test listener exits and releases its port. Leave other services and files intact. Test launches must avoid the default learning port. | N/A | Release test ports after every exit without stopping another service or deleting work. | Exercise teardown with concurrent fixture servers and check port reuse. |
-| F-030 | 4.3 Separate feature acceptance from learning progress |  | Unscheduled | HYBRID | Pending. Simulate Day 2 submission, approval and feature acceptance in a test copy. Verify a separate learner fixture stays on Day 2 with unchanged events and snapshot. Reject test evidence there. Verify only a valid review and personal confirmation for that learner's own submission can advance it. | Pending. Confirm the review screen distinguishes a simulated pass from acceptance of actual work. | A simulated pass or feature acceptance must never advance the learner. | Cover UI and direct engine requests with synthetic records before F-007. |
+| F-028 | 4.3 Distinguish and isolate test sessions |  | Awaiting acceptance | HYBRID | Passed on feat/f-028-test-safety over 4e6e851. Concurrent HTTP saves and submission left the second fixture byte-identical. Chrome verified sticky unique labels on Today, Workspace and review after navigation and reload. | Pending. Confirm the test session is immediately recognizable with both windows open. | Keep the test environment visible throughout the workflow and isolate test writes from learner files. | Rechecked both test labels in Chrome with F-030. Compare the TEST banner and tab title against a regular window. |
+| F-029 | 4.3 Stop test services automatically |  | Complete | AUTO | Passed on feat/f-028-test-safety over 0e6c266. Three cleanup tests verified success, failure, timeout, SIGINT, SIGTERM, port reuse, rejection of 8765 and intact parallel service and files. | N/A | Release test ports after every exit without stopping another service or deleting work. | Default lifetime 1800 seconds. Forced process termination cannot guarantee temporary directory cleanup. |
+| F-030 | 4.3 Separate feature acceptance from learning progress |  | Awaiting acceptance | HYBRID | Passed on feat/f-028-test-safety over 58bb5a4. Day 2 simulation and feature acceptance left an independent fixture byte-identical. HTTP and direct writes rejected copied evidence and invalid approvals. A matching review and explicit confirmation advanced the learner fixture. Chrome verified both review flows. | Pending. Confirm the review screen distinguishes a simulated pass from acceptance of actual work. | A simulated pass or feature acceptance must never advance the learner. | Compare Simulate pass and Confirm pass. All records were synthetic. |
 
-F-028 through F-030 were registered on 2026-12-15 after a test service displayed Day 3 while the learner was still working on Day 2. Implementation is deferred until the current acceptance round ends.
+F-028 through F-030 were registered on 2026-12-15 after a test service displayed Day 3 while the learner was still working on Day 2. On 2026-12-16 the user selected all three in sequence ahead of the remaining acceptance decisions.
 
 ### F-017 agent checks
 

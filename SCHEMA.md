@@ -137,6 +137,12 @@ at must be an RFC 3339 timestamp with a time zone. task_id identifies an existin
 
 Omit all conditional fields absent from the applicable row. For the same task, submission and review paths point respectively to `evidence/<task_id>/submissions/<id>/manifest.json` and `evidence/<task_id>/reviews/<id>/review.json`. Review events must reuse the submission path and digest from the corresponding submission event.
 
+### Isolated test evidence (F-030)
+
+The isolated launcher assigns a random 64-character lowercase hexadecimal session ID. Its manifests and saved reviews include `test_session: H`. The server supplies this field. A test session requires the same ID on linked evidence, including during replay. Regular learning records omit this field and reject marked evidence. Event and snapshot formats remain unchanged. This marker prevents accidental reuse of intact test artifacts. It does not authenticate files against intentional local rewriting.
+
+For each new transition the engine verifies the submission task and identifier. A pass also requires a review of that submission and digest, a passing verdict, successful acceptance checks, no high-risk defects and explicit boolean learner authorization. A feature decision has no role in these transitions.
+
 ### Replay and integrity
 
 1. Number events globally in file order. Start seq at 1 and increment without gaps. The first previous is null. Each subsequent previous equals the preceding hash, even across tasks.

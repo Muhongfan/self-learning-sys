@@ -1,8 +1,9 @@
 export const $ = selector => document.querySelector(selector)
 export async function api(route, body) {
-  const response = await fetch('/api/'+route, body ? {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
-  } : {})
+  const session = $('#testSession')?.dataset.session
+  const headers = session ? {'X-Test-Session':session} : {}
+  if (body) headers['Content-Type'] = 'application/json'
+  const response = await fetch('/api/'+route, {headers, method:body?'POST':'GET', body:JSON.stringify(body)})
   const data = await response.json()
   if (!response.ok) throw Error(data.error)
   return data

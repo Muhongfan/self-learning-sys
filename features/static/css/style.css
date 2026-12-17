@@ -61,3 +61,5 @@ select{display:block;width:100%;padding:9px;margin-top:6px}
 #saved,summary{color:var(--green)}
 summary{cursor:pointer;font-weight:600}
 #feedback{font:inherit}
+
+#testSession{position:sticky;top:0;z-index:10;padding:8px 14px;text-align:center;background:#ffdc72;color:#402700;font-weight:750;border-bottom:2px solid #945000}

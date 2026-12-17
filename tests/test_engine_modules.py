@@ -84,7 +84,12 @@ class StateTests(unittest.TestCase):
         name = f'evidence/{self.task}/{kind}s/test/{filename}'
         path = self.root/'user_records'/name
         path.parent.mkdir(parents=True)
-        path.write_text(json.dumps({'task_id': self.task, 'kind': kind}))
+        document = dict(task_id=self.task, submission_id='test')
+        if kind == 'review':
+            manifest = self.root/f'user_records/evidence/{self.task}/submissions/test/manifest.json'
+            document.update(manifest_sha256=sha256(manifest.read_bytes()).hexdigest(),
+                            verdict='pass', acceptance_checks_passed=True, high_risk_defects=[])
+        path.write_text(json.dumps(document))
         return {kind: name, kind+'_hash': sha256(path.read_bytes()).hexdigest()}
 
     def files(self):

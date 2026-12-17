@@ -29,3 +29,9 @@ If you see **Senior course standard not met** in Today, Workspace or a readiness
 - Select **Use an existing external evidence path** if an external tool prepared a manifest or review file. Older submissions without workspace snapshots require this option.
 
 If an AI request fails, retry or import a review manually without resubmitting. A review never automatically passes a task.
+
+## Isolated feature checks
+
+Run `python3 -B -m tests.session` from the project root and open the printed loopback URL. Each launch uses a new fictional course, its own workspace and a unique TEST number in the sticky yellow banner and browser tab. External AI calls are disabled. Use manual review with fictional content only. Sessions close and discard temporary data after 30 minutes. Set the lifetime with `--seconds 600` for a ten-minute check or press Ctrl+C to stop early.
+
+**Simulate pass** advances only the temporary course. **Confirm pass** in a regular window records a learning decision for your reviewed submission. Accepting a software feature never confirms a lesson. Keep test manifests and reviews in their original session.
